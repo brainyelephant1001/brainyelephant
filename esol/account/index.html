@@ -17,7 +17,7 @@ button:disabled{opacity:.6;cursor:default}button.secondary{background:#eee;color
 </head>
 <body><header><strong>BRAINY ELEPHANT</strong></header><main>
 <h1>ESOL learner account</h1>
-<p class="note"><strong>Private testing only.</strong> New enrolment and checkout are not yet available. An account does not by itself grant course access.</p>
+<p class="note"><strong>Learner portal published for authorised users.</strong> New paid enrolment is paused until the final security and payment checks are complete. An account does not by itself grant course access.</p>
 <section id="signed-out">
 <p>If you already have an authorised test account, request an email sign-in link.</p>
 <form id="login-form"><label for="email">Account email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
@@ -26,7 +26,7 @@ button:disabled{opacity:.6;cursor:default}button.secondary{background:#eee;color
 <section id="signed-in" hidden>
 <p>Signed in as <strong id="account-email"></strong></p>
 <p id="access-status">Checking account access…</p>
-<p>Paid lessons and assessments remain closed while the learning platform is being tested.</p>
+<p id="course-link" hidden><a href="/esol/" style="display:inline-block;padding:12px 20px;background:#012169;color:white;border-radius:6px;text-decoration:none;font-weight:bold">Open your ESOL course</a></p><p>Only authorised students and administrators can open protected lessons while enrolment is paused.</p>
 <button id="signout-button" class="secondary" type="button">Sign out</button>
 </section>
 <p id="status" role="status" aria-live="polite"></p>
@@ -48,8 +48,11 @@ async function refresh(){
  const access=document.getElementById("access-status");access.textContent="Checking account access…";
  const {data,error:queryError}=await client.from("be_esol_entitlements").select("plan_code,valid_until").eq("user_id",user.id).maybeSingle();
  if(queryError){access.textContent="Account access could not be checked. Please contact support.";return;}
- const valid=data&&data.plan_code!=="none"&&(!data.valid_until||new Date(data.valid_until)>new Date());
- access.textContent=valid?"Approved learner entitlement recorded (course remains in testing).":"No active course access is recorded for this account.";
+ const valid=data&&["standard","premium"].includes(data.plan_code)&&(!data.valid_until||new Date(data.valid_until)>new Date());
+ const {data:operator,error:operatorError}=await client.from("be_esol_payment_admins").select("user_id").eq("user_id",user.id).maybeSingle();
+ const isAdmin=!operatorError&&!!operator;
+ document.getElementById("course-link").hidden=!(valid||isAdmin);
+ access.textContent=isAdmin?"Administrator course access is active.":valid?"Approved learner access is active.":"No active course access is recorded for this account.";
 }
 document.getElementById("login-form").addEventListener("submit",async e=>{
  e.preventDefault();const button=document.getElementById("login-button");
