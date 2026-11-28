@@ -8,6 +8,52 @@ function taskReady(t,draft,i){return t.kind==='choice'?draft.checked?.[i]===true
 function ready(x,draft){return x.tasks.every((t,i)=>taskReady(t,draft,i));}
 function empty(){return {version:VERSION,lessons:{},assessments:[]};}
 function validateImport(v,ids){if(!v||v.version!==VERSION||!v.lessons||typeof v.lessons!=='object'||Array.isArray(v.lessons))throw Error('This is not a compatible ESOL progress file.');const out=empty();for(const [id,d] of Object.entries(v.lessons)){if(!ids.has(id))throw Error('Unknown lesson in import: '+id);if(!d||typeof d!=='object')throw Error('Invalid lesson record.');out.lessons[id]={answers:{},checked:{},review:{},complete:d.complete===true,feedback:typeof d.feedback==='string'?d.feedback.slice(0,10000):'',updated:typeof d.updated==='string'?d.updated:''};for(const key of ['answers','checked','review']){for(const [i,value] of Object.entries(d[key]||{})){if(!/^\d{1,2}$/.test(i))throw Error('Invalid task index.');if(key==='answers'){if(typeof value!=='string'||value.length>50000)throw Error('Invalid response.');out.lessons[id][key][i]=value;}else out.lessons[id][key][i]=value===true;}}}if(v.assessments!==undefined&&!Array.isArray(v.assessments))throw Error('Invalid assessment history.');out.assessments=(v.assessments||[]).slice(-30).map(a=>{if(!a||typeof a!=='object'||![1,2,3,4,5].includes(a.level)||!Array.isArray(a.questions)||!Array.isArray(a.answers)||a.questions.length>40||a.answers.some(v=>typeof v!=='string'||v.length>50000)||a.questions.some(t=>!t||typeof t.prompt!=='string'||!['choice','response'].includes(t.kind)))throw Error('Invalid assessment record.');return a;});if(v.activeAssessment){const a=v.activeAssessment;if(![1,2,3,4,5].includes(a.level)||![0,1,2].includes(a.variant)||!Number.isInteger(a.index)||a.index<0||a.index>26||!Array.isArray(a.answers)||a.answers.some(v=>v!==null&&typeof v!=='string'))throw Error('Invalid saved assessment.');out.activeAssessment=a;}return out;}
-function assessment(data,variant=0){const result=[];for(const [section,component]of [['Reading','Reading'],['Speaking & Listening','Listening'],['Writing','Language']]){const pool=data.filter(x=>x.section===section);for(let i=0;i<8;i++){const x=pool[(i*9+variant*17)%pool.length],choices=x.tasks.filter(t=>t.kind==='choice'),t=choices[(i+variant)%choices.length];result.push({...t,component,material:x.learner_material,visual:x.visual,lesson_id:x.lesson_id,audio_id:component==='Listening'?x.lesson_id:null});}}const w=data.filter(x=>x.section==='Writing')[60+variant],sp=data.filter(x=>x.section==='Speaking & Listening')[60+variant];return [...result,{...w.tasks.filter(t=>t.kind==='response').slice(-2)[0],component:'Writing review',material:w.learner_material,lesson_id:w.lesson_id},{...sp.tasks.find(t=>t.spoken),component:'Speaking review',material:sp.learner_material,audio_id:sp.lesson_id,lesson_id:sp.lesson_id}];}
+function questionFamily(prompt){
+ const value=String(prompt||'').toLowerCase().trim().replace(/\s+/g,' ');
+ if(/lower.case form of/.test(value))return 'letter-case';
+ if(/(which time belongs|at what time|what time is|what is the time)/.test(value))return 'time-reading';
+ return value.replace(/\b(?:amina|omar|sara|ben|asha|leo|nadia|tom|lina|ali)\b/g,'{name}');
+}
+function assessment(data,variant=0){
+ const result=[],variantNumber=Number.isInteger(variant)?variant:0;
+ const already=new Set(),familyCounts=new Map(),stageCounts=new Map(),topicCounts=new Map(),answerCounts=new Map();
+ for(const [section,component] of [['Reading','Reading'],['Speaking & Listening','Listening'],['Writing','Language']]){
+  const candidates=data.filter(x=>x.section===section).flatMap((lesson,idx)=>
+   lesson.tasks.filter(t=>t.kind==='choice').map((question,qidx)=>({
+    lesson,question,idx,qidx,
+    prompt:String(question.prompt||'').trim().toLowerCase(),
+    family:questionFamily(question.prompt)
+   })));
+  if(candidates.length<8)throw Error('Not enough practice questions for '+section);
+  const chosenLessons=new Set();
+  for(let i=0;i<8;i++){
+   let best=null,bestScore=-Infinity;
+   for(const item of candidates){
+    const id=item.lesson.lesson_id+':'+item.qidx;
+    if(already.has(id)||chosenLessons.has(item.lesson.lesson_id))continue;
+    const stage=item.lesson.stage,topic=item.lesson.topic;
+    const exactCount=result.filter(r=>r.component===component&&String(r.prompt).toLowerCase()===item.prompt).length;
+    const familyCount=familyCounts.get(component+':'+item.family)||0;
+    const stageCount=stageCounts.get(component+':'+stage)||0;
+    const topicCount=topicCounts.get(component+':'+topic)||0;
+    const answerCount=answerCounts.get(component+':'+String(item.question.answer))||0;
+    // Strongly favour varied question types, then spread questions across course stages.
+    // Rotating the tie-breaker makes practice sets different without randomness.
+    const offset=(item.idx*11+item.qidx*7+variantNumber*23+i*13)%97;
+    const score=-(exactCount*100)-(familyCount*60)-(stageCount*18)-(topicCount*4)-(answerCount*2)+offset/100;
+    if(score>bestScore){best=item;bestScore=score;}
+   }
+   if(!best)throw Error('Unable to assemble assessment for '+section);
+   const x=best.lesson,t=best.question;
+   result.push({...t,component,material:x.learner_material,visual:x.visual,lesson_id:x.lesson_id,audio_id:component==='Listening'?x.lesson_id:null});
+   already.add(x.lesson_id+':'+best.qidx);
+   chosenLessons.add(x.lesson_id);
+   for(const [m,key] of [[familyCounts,component+':'+best.family],[stageCounts,component+':'+x.stage],[topicCounts,component+':'+x.topic],[answerCounts,component+':'+String(t.answer)]])m.set(key,(m.get(key)||0)+1);
+  }
+ }
+ const w=data.filter(x=>x.section==='Writing')[60+variantNumber],sp=data.filter(x=>x.section==='Speaking & Listening')[60+variantNumber];
+ return [...result,{...w.tasks.filter(t=>t.kind==='response').slice(-2)[0],component:'Writing review',material:w.learner_material,lesson_id:w.lesson_id},{...sp.tasks.find(t=>t.spoken),component:'Speaking review',material:sp.learner_material,audio_id:sp.lesson_id,lesson_id:sp.lesson_id}];
+}
+
 const api={VERSION,LEVELS,esc,validateBank,formErrors,taskReady,ready,empty,validateImport,assessment};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.EsolCore=api;
 })(typeof window==='undefined'?globalThis:window);
