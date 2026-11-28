@@ -10,6 +10,19 @@ try{
  await new Promise(r=>setTimeout(r,900));
  const banks=Object.fromEntries([1,2,3,4,5].map(n=>[n,JSON.parse(readFileSync('/tmp/esol-fixtures/'+n+'.json','utf8'))]));
  for(const n of [1,2,3,4,5])assert.equal(banks[n].length,210,'Real lesson source bank count '+n);
+ // The real curriculum must produce varied question types in every level and set.
+ const core=await import('../../esol/core.js');
+ for(let level=1;level<=5;level++)for(let variant=0;variant<3;variant++){
+  const qs=core.assessment(banks[level],variant);
+  assert.equal(qs.length,26,'Assessment question count');
+  for(const component of ['Reading','Listening','Language']){
+   const prompts=qs.filter(q=>q.component===component).map(q=>q.prompt.toLowerCase().trim());
+   assert.equal(prompts.length,8,'Eight questions for '+component);
+   const counts=new Map(prompts.map(p=>[p,prompts.filter(q=>q===p).length]));
+   assert.ok(Math.max(...counts.values())<=2,'Repeated assessment question in '+component+' level '+level+' set '+variant+': '+JSON.stringify([...counts]));
+  }
+ }
+ console.log('PASS 15 real-curriculum practice assessment sets: 26 tasks per set, no exact question repeated more than twice');
  browser=await chromium.launch({headless:true});
  const page=await browser.newPage();
  const state={saved:[],read:[]};
