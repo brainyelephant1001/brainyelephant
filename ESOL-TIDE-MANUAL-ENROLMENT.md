@@ -1,6 +1,6 @@
 # Brainy Elephant ESOL — Tide manual-enrolment procedure (draft)
 
-Status: **NOT LIVE**. Do not turn the public checkout button on until the course content, account login, protected access and fulfilment checks have been tested. This is an operational procedure, not an automated integration.
+Status: **MANUAL TIDE CHECKOUT LINK PUBLISHED IN GITHUB** (28 November 2026). Customer payments require manual reconciliation and approval. Live checkout availability and a completed end-to-end paid enrolment have not been independently verified. This is an operational procedure, not an automated payment integration.
 
 ## Payment source
 - Tide product: Brainy Elephant ESOL Course, introductory price £29.99.
@@ -29,4 +29,4 @@ The dedicated Supabase project is `brainy-elephant-esol`. Existing RLS-enabled t
 - [ ] Test order / end-to-end fulfilment and refund checks
 - [ ] Introductory price change from £29.99 to £49.99 handled at Tide when offer expires (7 May 2027), not just changed in website copy
 
-Until the release gates are satisfied, website enrolment remains paused.
+The website code now links to Tide checkout and explains manual activation. Do not claim an automated purchase-to-access flow or automatic confirmation emails. Before relying on this commercially, verify the published checkout and account-registration pages in a live browser and a real approved learner account. If any part fails, pause new sales and resolve it promptly.
