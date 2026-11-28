@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>ESOL payment reviews | Brainy Elephant</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6fa;color:#18243c;font:16px/1.55 Arial,sans-serif}header{background:#012169;border-bottom:5px solid #c8102e;color:white;padding:20px 6%}h1{font-size:25px;color:#012169}main{max-width:960px;margin:34px auto;padding:28px;background:white;border:1px solid #dbe2ed;border-radius:10px}button{background:#012169;color:white;border:0;border-radius:5px;padding:10px 17px;cursor:pointer;font:inherit}button:disabled{opacity:.55}label{display:block;margin-top:12px;font-weight:700}input{padding:10px;width:100%;border:1px solid #aab6c6;border-radius:5px;font:inherit}.notice{padding:14px;border-left:5px solid #c8102e;background:#f4f6fb}#status{white-space:pre-wrap}table{border-collapse:collapse;width:100%;margin-top:18px}td,th{padding:10px;border-bottom:1px solid #dbe2ed;text-align:left;overflow-wrap:anywhere}th{background:#edf1f7}fieldset{border:1px solid #dbe2ed;padding:16px;margin-top:22px}legend{font-weight:bold}a{color:#012169}
+</style></head><body><header><strong>BRAINY ELEPHANT — PRIVATE OPERATIONS</strong></header>
+<main><h1>Tide payment reviews</h1>
+<p class="notice"><strong>Private testing.</strong> This page does not confirm a Tide payment, activate student access, or take money. First verify each payment independently in your authenticated Tide dashboard. The checkout on the public website remains disabled.</p>
+<p id="status" role="status">Checking your session…</p>
+<section id="controls" hidden>
+<button id="load" type="button">Refresh review list</button>
+<fieldset><legend>Record a transaction for manual review</legend>
+<form id="review-form"><label for="reference">Tide transaction reference</label><input id="reference" required maxlength="200" autocomplete="off" placeholder="Copy exact reference from Tide" pattern="[A-Za-z0-9_.:/-]{6,200}">
+<label for="amount">Amount (GBP)</label><select id="amount"><option value="2999">£29.99 — introductory offer</option><option value="4999">£49.99 — standard price</option></select>
+<p><button type="submit" id="add">Add to pending reviews</button></p></form>
+</fieldset>
+<h2>Pending and reviewed transactions</h2>
+<div style="overflow-x:auto"><table><thead><tr><th>Reference</th><th>Amount</th><th>Status</th><th>Recorded</th></tr></thead><tbody id="rows"><tr><td colspan="4">Not loaded</td></tr></tbody></table></div>
+</section>
+<p><a href="/esol/account/">ESOL learner sign-in</a> · <a href="/">Homepage</a></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script type="module">
+import {ESOL_SUPABASE_URL,ESOL_SUPABASE_PUBLISHABLE_KEY} from "../supabase-config.js";
+const message=document.getElementById("status"),panel=document.getElementById("controls"),rows=document.getElementById("rows");
+if(!window.supabase?.createClient){message.textContent="Supabase client unavailable";throw Error("Supabase client missing");}
+const auth=window.supabase.createClient(ESOL_SUPABASE_URL,ESOL_SUPABASE_PUBLISHABLE_KEY);
+async function call(action,payload={}){
+ const {data:{session}}=await auth.auth.getSession();
+ if(!session?.access_token)throw Error("Sign in to your authorised ESOL account first.");
+ const response=await fetch(ESOL_SUPABASE_URL+"/functions/v1/esol-tide-admin",{method:"POST",headers:{"content-type":"application/json","apikey":ESOL_SUPABASE_PUBLISHABLE_KEY,"authorization":"Bearer "+session.access_token},body:JSON.stringify({action,...payload})});
+ const data=await response.json();
+ if(!response.ok)throw Error(data.error||"Request failed");
+ return data;
+}
+function draw(reviews){
+ rows.replaceChildren();
+ if(!reviews?.length){const tr=document.createElement("tr");const td=document.createElement("td");td.colSpan=4;td.textContent="No transactions recorded";tr.append(td);rows.append(tr);return;}
+ for(const r of reviews){const tr=document.createElement("tr");
+ for(const value of [r.tide_transaction_id,"£"+(r.amount_pence/100).toFixed(2),r.review_status,new Date(r.created_at).toLocaleString("en-GB")]){const td=document.createElement("td");td.textContent=String(value);tr.append(td);}rows.append(tr);}
+}
+async function refresh(){
+ message.textContent="Loading private payment reviews…";
+ try{const data=await call("list");panel.hidden=false;draw(data.reviews);message.textContent="Administrator session verified. Transactions shown below are NOT proof of payment.";}
+ catch(e){panel.hidden=true;message.textContent=e.message;}
+}
+document.getElementById("load").addEventListener("click",refresh);
+document.getElementById("review-form").addEventListener("submit",async e=>{
+ e.preventDefault();const button=document.getElementById("add");button.disabled=true;
+ try{await call("add_pending",{transaction_id:document.getElementById("reference").value.trim(),amount_pence:Number(document.getElementById("amount").value)});document.getElementById("reference").value="";await refresh();}
+ catch(error){message.textContent=error.message;}finally{button.disabled=false;}
+});
+await refresh();
+</script></body></html>
