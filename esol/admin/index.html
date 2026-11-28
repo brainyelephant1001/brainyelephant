@@ -53,12 +53,24 @@ function draw(reviews){
    const td=document.createElement("td");td.textContent=String(value);tr.append(td);
   }
   const action=document.createElement("td");
-  if(record.review_status==="pending"){
+  if(record.review_status==="verified"){
+   const btn=document.createElement("button");btn.type="button";btn.textContent="Mark refunded";btn.addEventListener("click",()=>showRefund(record));action.append(btn);
+  }else if(record.review_status==="pending"){
    const btn=document.createElement("button");btn.type="button";btn.textContent="Review and approve";btn.addEventListener("click",()=>showApproval(record));
    action.append(btn);
   }else action.textContent="—";
   tr.append(action);rows.append(tr);
  }
+}
+async function showRefund(record){
+ if(!window.confirm("Only continue if Tide itself shows this payment has been refunded. Confirm you have independently checked the refund in Tide?"))return;
+ const reference=window.prompt("Enter the exact Tide transaction reference to confirm revocation:");
+ if(reference!==record.tide_transaction_id){message.textContent="Refund cancelled: transaction reference did not match.";return;}
+ try{
+  await call("refund",{review_id:record.id,confirmed_tide_refund:true});
+  await refresh();
+  message.textContent="Payment marked refunded. Associated learner access has been recalculated and revoked where appropriate.";
+ }catch(error){message.textContent=error.message;}
 }
 function showApproval(record){
  const wrapper=document.getElementById("approval");
