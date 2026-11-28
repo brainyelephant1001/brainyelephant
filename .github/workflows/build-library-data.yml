@@ -42,5 +42,7 @@ jobs:
             echo 'Dictionary data already current.'
           else
             git commit -m 'Publish Open English WordNet dictionary data for Library searches'
+            git fetch origin main
+            git rebase origin/main
             git push origin HEAD:main
           fi
