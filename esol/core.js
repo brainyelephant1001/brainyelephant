@@ -2,7 +2,35 @@
 'use strict';
 const VERSION=3,LEVELS=['Entry Level 1','Entry Level 2','Entry Level 3','Level 1','Level 2'];
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function validateBank(data){if(!Array.isArray(data)||data.length!==210)throw Error('A course must contain 210 lessons.');const ids=new Set();for(const x of data){if(!x.lesson_id||ids.has(x.lesson_id))throw Error('Invalid lesson ID.');ids.add(x.lesson_id);if(!x.learner_material||!Array.isArray(x.tasks)||!x.tasks.length)throw Error('Missing material or tasks: '+x.lesson_id);for(const t of x.tasks){if(!t.prompt)throw Error('Missing task prompt.');if(t.kind==='choice'){if(!Array.isArray(t.options)||t.options.length<3||new Set(t.options).size!==t.options.length||!t.options.includes(t.answer)||!t.explanation)throw Error('Invalid choice task: '+x.lesson_id);}else if(t.kind==='form'){if(!Array.isArray(t.fields)||!t.fields.length||!t.model)throw Error('Invalid form task.');}else if(t.kind!=='response'||!t.model)throw Error('Invalid response task.');}}return data;}
+function cleanSourceEnglish(s){
+ return String(s??'').replace(/\ba (information|advice|application)\b/gi,(match,word)=>
+  (match[0]==='A'?'An ':'an ')+word);
+}
+function reviseQuestion(t){
+ if(t.prompt==='Which time belongs to this case?'){
+  t.prompt='What time is mentioned in the text?';
+  t.explanation=t.explanation||'Find the time in the passage and choose the matching answer.';
+ }
+ if(t.prompt==='What should the reader bring?'){
+  t.prompt='What item does the text say to bring?';
+ }
+ if(t.prompt==='Why does the notice show an event heading, date and time?'){
+  t.prompt='Why are the date and time written on the notice?';
+  t.options=['To show when the session takes place.','To tell people what to bring.','To give the name of the contact person.'];
+  t.answer='To show when the session takes place.';
+  t.explanation='The date and time tell people when the session is happening.';
+ }
+ return t;
+}
+function validateBank(data){if(!Array.isArray(data)||data.length!==210)throw Error('A course must contain 210 lessons.');const ids=new Set();for(const x of data){if(!x.lesson_id||ids.has(x.lesson_id))throw Error('Invalid lesson ID.');ids.add(x.lesson_id);if(!x.learner_material||!Array.isArray(x.tasks)||!x.tasks.length)throw Error('Missing material or tasks: '+x.lesson_id);for(const t of x.tasks){if(!t.prompt)throw Error('Missing task prompt.');if(t.kind==='choice'){if(!Array.isArray(t.options)||t.options.length<3||new Set(t.options).size!==t.options.length||!t.options.includes(t.answer)||!t.explanation)throw Error('Invalid choice task: '+x.lesson_id);}else if(t.kind==='form'){if(!Array.isArray(t.fields)||!t.fields.length||!t.model)throw Error('Invalid form task.');}else if(t.kind!=='response'||!t.model)throw Error('Invalid response task.');}}
+for(const x of data){
+ x.learner_material=cleanSourceEnglish(x.learner_material);
+ for(const t of x.tasks){
+  if(t.material)t.material=cleanSourceEnglish(t.material);
+  if(t.kind==='choice')reviseQuestion(t);
+ }
+}
+return data;}
 function formErrors(t,value){let data;try{data=JSON.parse(value||'{}')}catch{return ['Enter the form fields.']}const errors=[];for(const f of t.fields){const required=f.required||(f.required_if&&data[f.required_if.field]===f.required_if.value);const v=String(data[f.id]||'').trim();if(required&&v.length<2)errors.push('Complete: '+f.label);if(v&&f.expected&&v!==f.expected)errors.push('Copy the case detail accurately: '+f.label);if(v&&f.options&&!f.options.includes(v))errors.push('Choose a listed option: '+f.label);if(v&&f.id==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))errors.push('Use an email format such as alex@example.invalid.');if(v&&f.id==='phone'&&v.replace(/\D/g,'').length<8)errors.push('Use at least eight fictional phone digits.');}return errors;}
 function taskReady(t,draft,i){return t.kind==='choice'?draft.checked?.[i]===true&&draft.answers?.[i]===t.answer:t.kind==='form'?formErrors(t,draft.answers?.[i]).length===0:String(draft.answers?.[i]||'').trim().length>=3;}
 function ready(x,draft){return x.tasks.every((t,i)=>taskReady(t,draft,i));}
