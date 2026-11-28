@@ -1,8 +1,8 @@
 {
-  "source": "Open English WordNet 2025",
-  "source_url": "https://en-word.net/static/english-wordnet-2025.xml.gz",
+  "source": "Open English WordNet 2025+",
+  "source_url": "https://en-word.net/static/english-wordnet-2025-plus.xml.gz",
   "license": "CC BY 4.0",
-  "entries": 127311,
+  "entries": 152459,
   "shards": [
     "_",
     "a",
