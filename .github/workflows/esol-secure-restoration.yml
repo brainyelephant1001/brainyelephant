@@ -26,3 +26,13 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Test unsigned-in learner routes
         run: node tools/esol/unauthorised-browser-smoke.mjs
+      - name: Obtain genuine course source for isolated test runner
+        run: |
+          mkdir -p /tmp/esol-fixtures
+          for n in 1 2 3 4 5; do
+            curl --fail --silent --show-error --location --retry 2 \
+              "https://raw.githubusercontent.com/brainyelephant1001/brainyelephant/esol-complete-working-course/esol/${n}/assets/lessons.json" \
+              -o "/tmp/esol-fixtures/${n}.json"
+          done
+      - name: Test simulated signed-in learner against all five real lesson banks
+        run: node tools/esol/signed-in-browser-smoke.mjs
