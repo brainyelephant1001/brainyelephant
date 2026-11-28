@@ -45,7 +45,13 @@ function assessment(data,variant=0){
    }
    if(!best)throw Error('Unable to assemble assessment for '+section);
    const x=best.lesson,t=best.question;
-   result.push({...t,component,material:x.learner_material,visual:x.visual,lesson_id:x.lesson_id,audio_id:component==='Listening'?x.lesson_id:null});
+   const improved=t.prompt==='Why does the notice show an event heading, date and time?'
+    ? {...t,prompt:'Why are the date and time written on the notice?',
+      options:['To show when the session takes place.','To tell people what to bring.','To give the name of the contact person.'],
+      answer:'To show when the session takes place.',
+      explanation:'The date and time tell people when the session is happening.'}
+    : t;
+   result.push({...improved,component,material:x.learner_material,visual:x.visual,lesson_id:x.lesson_id,audio_id:component==='Listening'?x.lesson_id:null});
    already.add(x.lesson_id+':'+best.qidx);
    chosenLessons.add(x.lesson_id);
    for(const [m,key] of [[familyCounts,component+':'+best.family],[stageCounts,component+':'+x.stage],[topicCounts,component+':'+x.topic],[answerCounts,component+':'+String(t.answer)]])m.set(key,(m.get(key)||0)+1);
