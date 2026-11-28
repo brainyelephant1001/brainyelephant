@@ -4,8 +4,9 @@
 *{box-sizing:border-box}body{margin:0;background:#f5f6fa;color:#18243c;font:16px/1.55 Arial,sans-serif}header{background:#012169;border-bottom:5px solid #c8102e;color:white;padding:20px 6%}h1{font-size:25px;color:#012169}main{max-width:960px;margin:34px auto;padding:28px;background:white;border:1px solid #dbe2ed;border-radius:10px}button{background:#012169;color:white;border:0;border-radius:5px;padding:10px 17px;cursor:pointer;font:inherit}button:disabled{opacity:.55}label{display:block;margin-top:12px;font-weight:700}input{padding:10px;width:100%;border:1px solid #aab6c6;border-radius:5px;font:inherit}.notice{padding:14px;border-left:5px solid #c8102e;background:#f4f6fb}#status{white-space:pre-wrap}table{border-collapse:collapse;width:100%;margin-top:18px}td,th{padding:10px;border-bottom:1px solid #dbe2ed;text-align:left;overflow-wrap:anywhere}th{background:#edf1f7}fieldset{border:1px solid #dbe2ed;padding:16px;margin-top:22px}legend{font-weight:bold}a{color:#012169}
 </style></head><body><header><strong>BRAINY ELEPHANT — PRIVATE OPERATIONS</strong></header>
 <main><h1>Tide payment reviews</h1>
-<p class="notice"><strong>Private testing.</strong> This page does not independently verify payments or take money. Approving a verified Tide payment creates an entitlement. Learners with valid entitlement can open protected lessons. Verify the completed payment independently in your authenticated Tide dashboard before approval. The checkout on the public website remains disabled.</p>
+<p class="notice"><strong>Manual Tide payment approvals.</strong> This page does not take payments or independently verify them. Always check the completed transaction directly in your authenticated Tide dashboard before approving. Approval grants the verified learner six months of course access. Send the customer their confirmation email after approval.</p>
 <p id="status" role="status">Checking your session…</p>
+<section id="confirmation" hidden class="notice"><strong>Payment approved and access granted.</strong><p>You can now open a pre-addressed confirmation email for this learner. The email is not sent until you press Send in your mail application.</p><p><a id="confirmation-email" href="#" style="display:inline-block;background:#012169;color:#fff;padding:10px 16px;border-radius:5px;text-decoration:none;font-weight:bold">Prepare approval email</a></p></section>
 <section id="controls" hidden>
 <button id="load" type="button">Refresh review list</button>
 <fieldset><legend>Record a transaction for manual review</legend>
@@ -73,6 +74,7 @@ async function showRefund(record){
  }catch(error){message.textContent=error.message;}
 }
 function showApproval(record){
+ document.getElementById("confirmation").hidden=true;
  const wrapper=document.getElementById("approval");
  wrapper.hidden=false;
  document.getElementById("approval-ref").textContent=record.tide_transaction_id+" — £"+(record.amount_pence/100).toFixed(2);
@@ -99,10 +101,15 @@ document.getElementById("approval-form").addEventListener("submit",async e=>{
  if(!document.getElementById("tide-confirmed").checked)return;
  btn.disabled=true;
  try{
-  const result=await call("approve",{review_id:document.getElementById("review-id").value,learner_email:document.getElementById("learner-email").value.trim(),confirmed_tide:true});
+  const approvedEmail=document.getElementById("learner-email").value.trim();
+  const result=await call("approve",{review_id:document.getElementById("review-id").value,learner_email:approvedEmail,confirmed_tide:true});
   document.getElementById("approval").hidden=true;
   await refresh();
-  message.textContent="Approved. Tide purchase recorded and learner entitlement assigned. The learner can now sign in to access the course.";
+  const subject="Brainy Elephant ESOL — payment approved and course access activated";
+  const body="Hello,\n\nThank you for purchasing the Brainy Elephant ESOL course.\n\nWe have verified your payment and activated six months of access to your course.\n\nSign in with your registered email address at:\nhttps://brainyelephant.com/esol/account/\n\nYour purchase covers Entry 1 through Level 2 and the included practice assessment. This is not an accredited qualification.\n\nIf you need assistance, reply to this email.\n\nBrainy Elephant Ltd\nEducation with a difference";
+  document.getElementById("confirmation-email").href="mailto:"+encodeURIComponent(approvedEmail)+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+  document.getElementById("confirmation").hidden=false;
+  message.textContent="Approved. Tide purchase recorded and learner access activated. Use Prepare approval email to notify the learner.";
  }catch(error){message.textContent=error.message;}finally{btn.disabled=false;}
 });
 await refresh();
