@@ -4,7 +4,7 @@
 *{box-sizing:border-box}body{margin:0;background:#f5f6fa;color:#18243c;font:16px/1.55 Arial,sans-serif}header{background:#012169;border-bottom:5px solid #c8102e;color:white;padding:20px 6%}h1{font-size:25px;color:#012169}main{max-width:960px;margin:34px auto;padding:28px;background:white;border:1px solid #dbe2ed;border-radius:10px}button{background:#012169;color:white;border:0;border-radius:5px;padding:10px 17px;cursor:pointer;font:inherit}button:disabled{opacity:.55}label{display:block;margin-top:12px;font-weight:700}input{padding:10px;width:100%;border:1px solid #aab6c6;border-radius:5px;font:inherit}.notice{padding:14px;border-left:5px solid #c8102e;background:#f4f6fb}#status{white-space:pre-wrap}table{border-collapse:collapse;width:100%;margin-top:18px}td,th{padding:10px;border-bottom:1px solid #dbe2ed;text-align:left;overflow-wrap:anywhere}th{background:#edf1f7}fieldset{border:1px solid #dbe2ed;padding:16px;margin-top:22px}legend{font-weight:bold}a{color:#012169}
 </style></head><body><header><strong>BRAINY ELEPHANT — PRIVATE OPERATIONS</strong></header>
 <main><h1>Tide payment reviews</h1>
-<p class="notice"><strong>Private testing.</strong> This page does not confirm a Tide payment, activate student access, or take money. First verify each payment independently in your authenticated Tide dashboard. The checkout on the public website remains disabled.</p>
+<p class="notice"><strong>Private testing.</strong> This page does not independently verify payments or take money. Approving a recorded transaction creates a learner entitlement, but lessons remain unavailable during testing. Verify the completed payment independently in your authenticated Tide dashboard before approval. The checkout on the public website remains disabled.</p>
 <p id="status" role="status">Checking your session…</p>
 <section id="controls" hidden>
 <button id="load" type="button">Refresh review list</button>
@@ -13,9 +13,21 @@
 <label for="amount">Amount (GBP)</label><select id="amount"><option value="2999">£29.99 — introductory offer</option><option value="4999">£49.99 — standard price</option></select>
 <p><button type="submit" id="add">Add to pending reviews</button></p></form>
 </fieldset>
-<h2>Pending and reviewed transactions</h2>
-<div style="overflow-x:auto"><table><thead><tr><th>Reference</th><th>Amount</th><th>Status</th><th>Recorded</th></tr></thead><tbody id="rows"><tr><td colspan="4">Not loaded</td></tr></tbody></table></div>
-</section>
+<h2>Pending and reviewed transactions</h2><p>Approval is irreversible from this screen. Only approve a payment that you have independently verified in Tide and matched to a confirmed learner account.</p>
+<div style="overflow-x:auto"><table><thead><tr><th>Reference</th><th>Amount</th><th>Status</th><th>Recorded</th><th>Action</th></tr></thead><tbody id="rows"><tr><td colspan="4">Not loaded</td></tr></tbody></table></div>
+<section id="approval" hidden>
+<fieldset><legend>Approve verified Tide payment</legend>
+<p><strong id="approval-ref"></strong></p>
+<p>Check the transaction in the real Tide dashboard. Do not approve based on a customer's receipt, message, or screenshot alone.</p>
+<form id="approval-form">
+<input id="review-id" type="hidden">
+<label for="learner-email">Learner's confirmed account email</label>
+<input id="learner-email" type="email" required autocomplete="off" maxlength="254" placeholder="learner@example.com">
+<label><input id="tide-confirmed" type="checkbox" required style="width:auto;display:inline"> I personally checked Tide and confirmed this payment is complete, genuine, the correct amount and not refunded.</label>
+<p><button id="approve-button" type="submit">Approve payment and assign access</button></p>
+</form>
+<p>Approval writes a six-month entitlement for the learner but does not open the lesson pages while testing continues.</p>
+</fieldset></section></section>
 <p><a href="/esol/account/">ESOL learner sign-in</a> · <a href="/">Homepage</a></p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -34,10 +46,30 @@ async function call(action,payload={}){
 }
 function draw(reviews){
  rows.replaceChildren();
- if(!reviews?.length){const tr=document.createElement("tr");const td=document.createElement("td");td.colSpan=4;td.textContent="No transactions recorded";tr.append(td);rows.append(tr);return;}
- for(const r of reviews){const tr=document.createElement("tr");
- for(const value of [r.tide_transaction_id,"£"+(r.amount_pence/100).toFixed(2),r.review_status,new Date(r.created_at).toLocaleString("en-GB")]){const td=document.createElement("td");td.textContent=String(value);tr.append(td);}rows.append(tr);}
+ if(!reviews?.length){const tr=document.createElement("tr");const td=document.createElement("td");td.colSpan=5;td.textContent="No transactions recorded";tr.append(td);rows.append(tr);return;}
+ for(const record of reviews){
+  const tr=document.createElement("tr");
+  for(const value of [record.tide_transaction_id,"£"+(record.amount_pence/100).toFixed(2),record.review_status,new Date(record.created_at).toLocaleString("en-GB")]){
+   const td=document.createElement("td");td.textContent=String(value);tr.append(td);
+  }
+  const action=document.createElement("td");
+  if(record.review_status==="pending"){
+   const btn=document.createElement("button");btn.type="button";btn.textContent="Review and approve";btn.addEventListener("click",()=>showApproval(record));
+   action.append(btn);
+  }else action.textContent="—";
+  tr.append(action);rows.append(tr);
+ }
 }
+function showApproval(record){
+ const wrapper=document.getElementById("approval");
+ wrapper.hidden=false;
+ document.getElementById("approval-ref").textContent=record.tide_transaction_id+" — £"+(record.amount_pence/100).toFixed(2);
+ document.getElementById("review-id").value=record.id;
+ document.getElementById("learner-email").value="";
+ document.getElementById("tide-confirmed").checked=false;
+ wrapper.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
 async function refresh(){
  message.textContent="Loading private payment reviews…";
  try{const data=await call("list");panel.hidden=false;draw(data.reviews);message.textContent="Administrator session verified. Transactions shown below are NOT proof of payment.";}
@@ -48,6 +80,18 @@ document.getElementById("review-form").addEventListener("submit",async e=>{
  e.preventDefault();const button=document.getElementById("add");button.disabled=true;
  try{await call("add_pending",{transaction_id:document.getElementById("reference").value.trim(),amount_pence:Number(document.getElementById("amount").value)});document.getElementById("reference").value="";await refresh();}
  catch(error){message.textContent=error.message;}finally{button.disabled=false;}
+});
+document.getElementById("approval-form").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const btn=document.getElementById("approve-button");
+ if(!document.getElementById("tide-confirmed").checked)return;
+ btn.disabled=true;
+ try{
+  const result=await call("approve",{review_id:document.getElementById("review-id").value,learner_email:document.getElementById("learner-email").value.trim(),confirmed_tide:true});
+  document.getElementById("approval").hidden=true;
+  await refresh();
+  message.textContent="Approved. Tide purchase recorded and learner entitlement assigned. Lessons remain closed during testing.";
+ }catch(error){message.textContent=error.message;}finally{btn.disabled=false;}
 });
 await refresh();
 </script></body></html>
