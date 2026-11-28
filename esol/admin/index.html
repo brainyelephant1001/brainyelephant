@@ -4,7 +4,7 @@
 *{box-sizing:border-box}body{margin:0;background:#f5f6fa;color:#18243c;font:16px/1.55 Arial,sans-serif}header{background:#012169;border-bottom:5px solid #c8102e;color:white;padding:20px 6%}h1{font-size:25px;color:#012169}main{max-width:960px;margin:34px auto;padding:28px;background:white;border:1px solid #dbe2ed;border-radius:10px}button{background:#012169;color:white;border:0;border-radius:5px;padding:10px 17px;cursor:pointer;font:inherit}button:disabled{opacity:.55}label{display:block;margin-top:12px;font-weight:700}input{padding:10px;width:100%;border:1px solid #aab6c6;border-radius:5px;font:inherit}.notice{padding:14px;border-left:5px solid #c8102e;background:#f4f6fb}#status{white-space:pre-wrap}table{border-collapse:collapse;width:100%;margin-top:18px}td,th{padding:10px;border-bottom:1px solid #dbe2ed;text-align:left;overflow-wrap:anywhere}th{background:#edf1f7}fieldset{border:1px solid #dbe2ed;padding:16px;margin-top:22px}legend{font-weight:bold}a{color:#012169}
 </style></head><body><header><strong>BRAINY ELEPHANT — PRIVATE OPERATIONS</strong></header>
 <main><h1>Tide payment reviews</h1>
-<p class="notice"><strong>Private testing.</strong> This page does not independently verify payments or take money. Approving a recorded transaction creates a learner entitlement, but lessons remain unavailable during testing. Verify the completed payment independently in your authenticated Tide dashboard before approval. The checkout on the public website remains disabled.</p>
+<p class="notice"><strong>Private testing.</strong> This page does not independently verify payments or take money. Approving a verified Tide payment creates an entitlement. Learners with valid entitlement can open protected lessons. Verify the completed payment independently in your authenticated Tide dashboard before approval. The checkout on the public website remains disabled.</p>
 <p id="status" role="status">Checking your session…</p>
 <section id="controls" hidden>
 <button id="load" type="button">Refresh review list</button>
@@ -26,7 +26,7 @@
 <label><input id="tide-confirmed" type="checkbox" required style="width:auto;display:inline"> I personally checked Tide and confirmed this payment is complete, genuine, the correct amount and not refunded.</label>
 <p><button id="approve-button" type="submit">Approve payment and assign access</button></p>
 </form>
-<p>Approval writes a six-month entitlement for the learner but does not open the lesson pages while testing continues.</p>
+<p>Approval writes a six-month entitlement for the learner. Authorised learners can access the protected lessons.</p>
 </fieldset></section></section>
 <p><a href="/esol/account/">ESOL learner sign-in</a> · <a href="/">Homepage</a></p>
 </main>
@@ -102,7 +102,7 @@ document.getElementById("approval-form").addEventListener("submit",async e=>{
   const result=await call("approve",{review_id:document.getElementById("review-id").value,learner_email:document.getElementById("learner-email").value.trim(),confirmed_tide:true});
   document.getElementById("approval").hidden=true;
   await refresh();
-  message.textContent="Approved. Tide purchase recorded and learner entitlement assigned. Lessons remain closed during testing.";
+  message.textContent="Approved. Tide purchase recorded and learner entitlement assigned. The learner can now sign in to access the course.";
  }catch(error){message.textContent=error.message;}finally{btn.disabled=false;}
 });
 await refresh();
