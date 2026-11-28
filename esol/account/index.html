@@ -17,11 +17,11 @@ button:disabled{opacity:.6;cursor:default}button.secondary{background:#eee;color
 </head>
 <body><header><strong>BRAINY ELEPHANT</strong></header><main>
 <h1>ESOL learner account</h1>
-<p class="note"><strong>Learner portal published for authorised users.</strong> New paid enrolment is paused until the final security and payment checks are complete. An account does not by itself grant course access.</p>
+<p class="note"><strong>Learner portal published for authorised users.</strong> You can create a learner account now. Paid enrolment remains paused until payment and security checks are complete. Creating an account does not grant paid course access.</p>
 <section id="signed-out">
-<p>If you already have an authorised test account, request an email sign-in link.</p>
+<p>Enter your email address to create an account or sign in. Follow the link sent to your email. Course access is activated separately after payment is verified.</p>
 <form id="login-form"><label for="email">Account email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
-<button id="login-button" type="submit">Send sign-in link</button></form>
+<button id="login-button" type="submit">Create account / sign in</button></form>
 </section>
 <section id="signed-in" hidden>
 <p>Signed in as <strong id="account-email"></strong></p>
@@ -58,8 +58,8 @@ document.getElementById("login-form").addEventListener("submit",async e=>{
  e.preventDefault();const button=document.getElementById("login-button");
  button.disabled=true;status.textContent="Requesting sign-in link…";
  const email=document.getElementById("email").value.trim();
- try{const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:ESOL_ACCOUNT_REDIRECT,shouldCreateUser:false}});
- status.textContent=error?"Unable to send a link. Please verify this is an existing test account and try again.":"If this is an authorised existing account, check its email for the sign-in link.";
+ try{const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:ESOL_ACCOUNT_REDIRECT,shouldCreateUser:true}});
+ status.textContent=error?"Unable to send a link. Please check the email address and try again.":"Check your email for a sign-in or registration link.";
  }catch{status.textContent="Sign-in request failed. Please try again later.";}finally{button.disabled=false;}
 });
 document.getElementById("signout-button").addEventListener("click",async()=>{await client.auth.signOut();lastUserId=null;status.textContent="Signed out.";await refresh();});
