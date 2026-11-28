@@ -2,6 +2,7 @@ import {spawn} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
 import {strict as assert} from 'node:assert';
+import {createRequire} from 'node:module';
 
 const host='http://127.0.0.1:8766';
 const srv=spawn('python3',['-m','http.server','8766','--bind','127.0.0.1'],{stdio:'ignore'});
@@ -11,8 +12,7 @@ try{
  const banks=Object.fromEntries([1,2,3,4,5].map(n=>[n,JSON.parse(readFileSync('/tmp/esol-fixtures/'+n+'.json','utf8'))]));
  for(const n of [1,2,3,4,5])assert.equal(banks[n].length,210,'Real lesson source bank count '+n);
  // The real curriculum must produce varied question types in every level and set.
- await import('../../esol/core.js');
- const core=globalThis.EsolCore;
+ const core=createRequire(import.meta.url)('../../esol/core.js');
  for(let level=1;level<=5;level++)for(let variant=0;variant<3;variant++){
   const qs=core.assessment(banks[level],variant);
   assert.equal(qs.length,26,'Assessment question count');
