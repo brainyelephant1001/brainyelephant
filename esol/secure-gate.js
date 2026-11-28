@@ -9,7 +9,7 @@ try{
  window.__BE_ESOL_SESSION_CLIENT=client;
  window.__BE_ESOL_PUBLISHABLE_KEY=ESOL_SUPABASE_PUBLISHABLE_KEY;
  window.__BE_ESOL_PRIVATE_USER={id:user.id,email:user.email};
- for(const path of ["/esol/core.js?v=secure3","/esol/course.js?v=secure3"]){
+ for(const path of ["/esol/core.js?v=secure4","/esol/course.js?v=secure4"]){
   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src=path;script.onload=resolve;script.onerror=()=>reject(Error("Course software unavailable."));document.body.appendChild(script);});
  }
 }catch(e){error(e?.message||"ESOL access is temporarily unavailable.");}
