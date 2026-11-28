@@ -54,10 +54,29 @@ async function course(n){await bank(n);await sync(n);const selected=new URLSearc
 function list(id,n,rows){const el=document.getElementById(id);el.innerHTML=rows.length?rows.map(x=>`<div class="lesson"><button data-lesson="${esc(x.lesson_id)}">${esc(x.title)}<br><small class="muted">Stage ${x.stage} · ${esc(x.section)}</small></button><span class="badge ${state.lessons[x.lesson_id]?.complete?'completed':''}">${state.lessons[x.lesson_id]?.complete?'✓ Practised':'To practise'}</span></div>`).join(''):'<p class="muted">No lessons to show.</p>';el.querySelectorAll('[data-lesson]').forEach(b=>b.onclick=()=>lesson(n,rows.find(x=>x.lesson_id===b.dataset.lesson)));}
 function stage(n,s){const rows=banks[n].filter(x=>x.stage===s);render(`<button class="secondary" id="back">← Course</button><p class="eyebrow">${C.LEVELS[n-1]} · Stage ${s}</p><h1>${esc(rows[0].stage_goal)}</h1><label for="skill">Skill</label><select id="skill"><option>All skills</option><option>Reading</option><option>Writing</option><option>Speaking &amp; Listening</option></select><div class="card" id="lessons"></div>`);bind('back',()=>course(n));list('lessons',n,rows);document.getElementById('skill').onchange=e=>list('lessons',n,rows.filter(x=>e.target.value==='All skills'||x.section===e.target.value));}
 function visual(v){if(!v)return '';if(v.kind==='signs')return '<section class="visual signs" aria-label="Practice signs">'+v.signs.map(([a,b])=>'<div><b>'+esc(a)+'</b><p>'+esc(b)+'</p></div>').join('')+'</section>';return '<div class="visual-table"><table><caption>'+esc(v.caption)+'</caption><thead><tr>'+v.columns.map(c=>'<th scope="col">'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+v.rows.map(row=>'<tr>'+row.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
-function material(x,conceal=false){return `${x.section==='Speaking & Listening'?'<audio id="lesson-audio" controls preload="none" src="/esol/audio/'+encodeURIComponent(x.lesson_id)+'.mp3"></audio><p><a href="/esol/audio/'+encodeURIComponent(x.lesson_id)+'.mp3" download>Download listening audio</a> · Synthetic English speech</p><div class="row"><button type="button" id="listen">Listen to the dialogue</button><button type="button" class="secondary" id="stop">Stop audio</button><label for="speed">Playback speed</label><select id="speed"><option value="0.8">Slower</option><option value="1" selected>Normal</option></select></div><p id="audio-status" role="status"></p>':''}${conceal?'<details><summary>Show transcript / accessible text</summary>':''}<div class="material">${esc(x.learner_material)}</div>${visual(x.visual)}${conceal?'</details>':''}`;}
-function audio(x){const player=document.getElementById('lesson-audio'),info=document.getElementById('audio-status');if(!player)return;
- const speed=document.getElementById('speed');speed.onchange=()=>player.playbackRate=Number(speed.value);player.onplaying=()=>info.textContent='Playing synthetic listening audio.';player.onended=()=>info.textContent='Audio finished.';player.onerror=()=>info.textContent='The audio file could not load. Use the transcript or try again.';
- bind('listen',async()=>{try{player.playbackRate=Number(speed.value);await player.play();}catch(e){info.textContent='Audio could not play. Use the transcript, download the audio, or try again.';}});bind('stop',()=>{player.pause();player.currentTime=0;info.textContent='Audio stopped.';});}
+function material(x,conceal=false){
+ return `${x.section==='Speaking & Listening'?'<div class="row"><button type="button" id="listen">Read dialogue aloud</button><button type="button" class="secondary" id="stop">Stop speech</button><label for="speed">Speech speed</label><select id="speed"><option value="0.8">Slower</option><option value="1" selected>Normal</option></select></div><p id="audio-status" role="status">Uses your browser’s speech synthesiser. The text transcript is available below.</p>':''}${conceal?'<details><summary>Show transcript / accessible text</summary>':''}<div class="material">${esc(x.learner_material)}</div>${visual(x.visual)}${conceal?'</details>':''}`;
+}
+function audio(x){
+ const info=document.getElementById('audio-status');
+ if(!info)return;
+ const synth=window.speechSynthesis;
+ bind('listen',()=>{
+  if(!synth||typeof SpeechSynthesisUtterance==='undefined'){
+   info.textContent='Speech playback is not supported in this browser. Read the transcript below.';
+   return;
+  }
+  synth.cancel();
+  const utterance=new SpeechSynthesisUtterance(String(x.learner_material||''));
+  utterance.lang='en-GB';
+  utterance.rate=Number(document.getElementById('speed').value)||1;
+  utterance.onstart=()=>info.textContent='Reading the dialogue aloud.';
+  utterance.onend=()=>info.textContent='Speech finished.';
+  utterance.onerror=()=>info.textContent='Speech is unavailable. Read the transcript below.';
+  synth.speak(utterance);
+ });
+ bind('stop',()=>{if(synth)synth.cancel();info.textContent='Speech stopped.';});
+}
 function lesson(n,x){current=x;const d=draft(x);render(`<div class="narrow"><button class="secondary" id="back">← Stage ${x.stage}</button><p class="eyebrow">${C.LEVELS[n-1]} · ${esc(x.section)}</p><h1>${esc(x.title)}</h1><div class="stepper"><span class="active">1 Learn</span><span>2 Practise</span><span>3 Review</span></div><section class="card"><h2>What you will practise</h2><p>${esc(x.learn)}</p>${x.worked_example?`<h3>Worked example</h3><div class="material">${esc(x.worked_example)}</div>`:''}<h3>Guided practice</h3><p>${esc(x.guided_practice)}</p><p><b>Useful language:</b> ${esc(x.key_language)}</p><h2>${x.section==='Speaking & Listening'?'Listen and prepare':'Read the situation'}</h2>${material(x,x.section==='Speaking & Listening')}<p class="muted">All names and situations in these activities are fictional. Use fictional details in your answers.</p><button id="start">${Object.keys(d.answers).length?'Resume practice':'Start practice'}</button></section></div>`);bind('back',()=>stage(n,x.stage));bind('start',()=>{const pending=x.tasks.findIndex((t,i)=>!C.taskReady(t,d,i));task(n,x,pending<0?x.tasks.length:pending);});audio(x);}
 function formHtml(t,answer){let v={};try{v=JSON.parse(answer||'{}')}catch{}return '<div class="practice-form">'+t.fields.map(f=>'<label for="form-'+f.id+'">'+esc(f.label)+'</label>'+(f.options?'<select data-field="'+f.id+'" id="form-'+f.id+'"><option value="">Choose…</option>'+f.options.map(o=>'<option '+(v[f.id]===o?'selected':'')+'>'+esc(o)+'</option>').join('')+'</select>':'<input data-field="'+f.id+'" id="form-'+f.id+'" value="'+esc(v[f.id]||'')+'" autocomplete="off">')).join('')+'</div>';}
 function task(n,x,i){if(i>=x.tasks.length)return review(n,x);const t=x.tasks[i],d=draft(x),answer=d.answers[i]||'';
