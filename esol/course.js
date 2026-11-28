@@ -10,7 +10,22 @@ function render(html){stopAudio();A.innerHTML=html+'<p id="message" role="status
 function stopAudio(){if('speechSynthesis'in window)speechSynthesis.cancel();if(recording&&recording.state!=='inactive')recording.stop();if(recordStream){recordStream.getTracks().forEach(t=>t.stop());recordStream=null;}if(recordUrl){URL.revokeObjectURL(recordUrl);recordUrl=null;}}
 function bind(id,fn){const el=document.getElementById(id);if(el)el.onclick=fn;}
 let catalogData;async function catalog(){if(!catalogData){const r=await fetch(BASE+'catalog.json',{cache:'no-store'});if(!r.ok)throw Error('Course index could not load.');catalogData=await r.json();}return catalogData;}
-async function bank(n){if(!banks[n]){const r=await fetch(BASE+n+'/assets/lessons.json',{cache:'no-store'});if(!r.ok)throw Error('The course data could not be loaded.');banks[n]=C.validateBank(await r.json());}return banks[n];}
+async function bank(n){
+ if(!banks[n]){
+  const client=window.__BE_ESOL_SESSION_CLIENT;
+  if(!client)throw Error('Please sign in to your ESOL account.');
+  const {data:{session}}=await client.auth.getSession();
+  if(!session?.access_token)throw Error('Your session has expired. Sign in again.');
+  const r=await fetch('https://lovvxmlcpsbvmlxezora.supabase.co/functions/v1/esol-secure-lessons?level='+encodeURIComponent(n),{
+   cache:'no-store',
+   headers:{authorization:'Bearer '+session.access_token,apikey:window.__BE_ESOL_PUBLISHABLE_KEY}
+  });
+  if(r.status===401||r.status===403)throw Error('Your account has no active access to this course level.');
+  if(!r.ok)throw Error('The protected course data could not be loaded.');
+  banks[n]=C.validateBank(await r.json());
+ }
+ return banks[n];
+}
 function draft(x){return state.lessons[x.lesson_id]||(state.lessons[x.lesson_id]={answers:{},checked:{},review:{},complete:false});}
 function count(data){return data.filter(x=>state.lessons[typeof x==='string'?x:x.lesson_id]?.complete).length;}
 function mutate(x){draft(x).updated=new Date().toISOString();save();const el=document.getElementById('draft-status');if(el)el.textContent=storageError||'Draft saved on this browser.';}
