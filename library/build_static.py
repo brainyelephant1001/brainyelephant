@@ -54,7 +54,7 @@ for key, value in words.items():
 for letter, contents in buckets.items():
     target = OUT / (letter + ".json.gz")
     payload = json.dumps(contents, ensure_ascii=False, separators=(",",":"), sort_keys=True).encode("utf-8")
-    with gzip.open(target, "wb", compresslevel=9, mtime=None) as f:
+    with gzip.GzipFile(filename=str(target), mode="wb", compresslevel=9, mtime=0) as f:
         f.write(payload)
     print(letter, len(contents), target.stat().st_size)
 (OUT / "manifest.json").write_text(json.dumps({
