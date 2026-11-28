@@ -13,6 +13,25 @@ try{
  for(const n of [1,2,3,4,5])assert.equal(banks[n].length,210,'Real lesson source bank count '+n);
  // The real curriculum must produce varied question types in every level and set.
  const core=createRequire(import.meta.url)('../../esol/core.js');
+ let fixedTimePrompts=0,grammarCorrections=0;
+ for(let level=1;level<=5;level++){
+  const bank=banks[level];
+  const oldTimes=bank.flatMap(x=>x.tasks).filter(t=>t.prompt==='Which time belongs to this case?').length;
+  const oldGrammar=bank.filter(x=>/\\ba (information|advice|application)\\b/i.test(x.learner_material)).length;
+  const updated=core.validateBank(bank);
+  const newTimes=updated.flatMap(x=>x.tasks).filter(t=>t.prompt==='Which time belongs to this case?').length;
+  const newGrammar=updated.filter(x=>/\\ba (information|advice|application)\\b/i.test(x.learner_material)).length;
+  assert.equal(newTimes,0,'Awkward time questions remain in level '+level);
+  assert.equal(newGrammar,0,'Source grammar errors remain in level '+level);
+  for(const x of updated)for(const t of x.tasks)if(t.kind==='choice'){
+   assert.ok(t.options.includes(t.answer),'Correct answer not in options: '+x.lesson_id);
+   if(t.prompt==='What time is mentioned in the text?')assert.ok(x.learner_material.includes(t.answer),'Time answer missing from passage: '+x.lesson_id);
+  }
+  fixedTimePrompts+=oldTimes;
+  grammarCorrections+=oldGrammar;
+ }
+ console.log('PASS editorial source checks: '+fixedTimePrompts+' awkward time prompts rewritten and '+grammarCorrections+' material grammar errors corrected in the browser');
+
  for(let level=1;level<=5;level++)for(let variant=0;variant<3;variant++){
   const qs=core.assessment(banks[level],variant);
   assert.equal(qs.length,26,'Assessment question count');
