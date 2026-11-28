@@ -1,4 +1,4 @@
-"""Build browser-searchable Open English WordNet 2025 shards for GitHub Pages.
+"""Build browser-searchable Open English WordNet 2025+ shards for GitHub Pages.
 Licensed dictionary source: https://en-word.net/ (CC BY 4.0).
 This does not change the original SQLite dictionary.
 """
@@ -8,11 +8,11 @@ import json
 import urllib.request
 import xml.etree.ElementTree as ET
 
-SOURCE = "https://en-word.net/static/english-wordnet-2025.xml.gz"
+SOURCE = "https://en-word.net/static/english-wordnet-2025-plus.xml.gz"
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "data"
 OUT.mkdir(parents=True, exist_ok=True)
-archive = ROOT / "english-wordnet-2025.xml.gz"
+archive = ROOT / "english-wordnet-2025-plus.xml.gz"
 if not archive.exists():
     urllib.request.urlretrieve(SOURCE, archive)
 with gzip.open(archive, "rb") as f:
@@ -44,9 +44,9 @@ for lexical_entry in lex.findall("LexicalEntry"):
             "part_of_speech": lemma.get("partOfSpeech", ""),
             "definition": definition,
             "examples": [x.text for x in syn.findall("Example") if x.text],
-            "source": "Open English WordNet 2025",
+            "source": "Open English WordNet 2025+",
         })
-assert len(words) > 120000, f"Unexpected word count: {len(words)}"
+assert len(words) > 140000, f"Expanded dictionary contains too few distinct searchable entries: {len(words)}"
 buckets = {}
 for key, value in words.items():
     letter = key[0] if key[0] in "abcdefghijklmnopqrstuvwxyz" else "_"
@@ -58,7 +58,7 @@ for letter, contents in buckets.items():
         f.write(payload)
     print(letter, len(contents), target.stat().st_size)
 (OUT / "manifest.json").write_text(json.dumps({
-    "source":"Open English WordNet 2025",
+    "source":"Open English WordNet 2025+",
     "source_url":SOURCE,
     "license":"CC BY 4.0",
     "entries":len(words),
