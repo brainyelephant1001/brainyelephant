@@ -14,12 +14,12 @@
 ## Security limitations and release blockers
 - The older public GitHub branch `esol-complete-working-course` **still contains publicly readable course JSON**. The migration does not erase Git history or copies already accessible from the public repository. Protection of future delivery is in place on the staged build, but existing copies cannot be made private by this database migration alone. Moving the repository assets out of public GitHub may require repository restructuring/history clean-up; review before deleting any source.
 - Browser interaction and actual authenticated download using a learner account still require end-to-end testing. Deployment of the Edge Function is not a substitute for that test.
-- Browser-local work is not yet a verified cross-device sync; `/api/esol/progress` belongs to the old private server and must be replaced or explicitly disabled for this static hosting setup.
+- The old `/api/esol/progress` calls have been replaced in the staged runtime with Supabase `be_esol_progress` reads and inserts. Row-level policies permit writing only the signed-in learner’s own progress and only with active entitlement or verified administrator status. **End-to-end browser testing across devices is still required.** Draft answers remain local to the browser.
 - Paid course access is not launched, and the manual Tide approval flow still requires a controlled real-payment verification test. No customer payments should be taken until content, account rights, and refund/revocation flows are tested.
 - Price rollover from £29.99 to £49.99 must be updated at Tide checkout as well as on site; website copy alone does not change Tide charge.
 
 ## Next actions
-1. Replace old progress API calls and verify all five course pages and assessments using an administrator test session.
+1. Verify the revised Supabase progress sync and all five course pages and assessments using an administrator test session.
 2. Ensure lesson data is no longer served directly by any public GitHub branch or website; consider migration into a genuinely private source repository and required history policy.
 3. Complete review/revocation and learner-facing delivery flow; perform controlled end-to-end checks.
 4. Only then selectively merge tested frontend files and enable public enrolment.
