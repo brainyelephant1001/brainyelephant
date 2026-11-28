@@ -11,7 +11,8 @@ try{
  const banks=Object.fromEntries([1,2,3,4,5].map(n=>[n,JSON.parse(readFileSync('/tmp/esol-fixtures/'+n+'.json','utf8'))]));
  for(const n of [1,2,3,4,5])assert.equal(banks[n].length,210,'Real lesson source bank count '+n);
  // The real curriculum must produce varied question types in every level and set.
- const core=await import('../../esol/core.js');
+ await import('../../esol/core.js');
+ const core=globalThis.EsolCore;
  for(let level=1;level<=5;level++)for(let variant=0;variant<3;variant++){
   const qs=core.assessment(banks[level],variant);
   assert.equal(qs.length,26,'Assessment question count');
