@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brainy Elephant Word Library | Search English Definitions</title>
+<meta name="description" content="Search real English word definitions and examples from Open English WordNet 2025. Free Brainy Elephant Word Library.">
+<link rel="icon" type="image/svg+xml" href="/be-favicon.svg">
+<style>
+:root{--b:#012169;--d:#07194a;--r:#c8102e;--ink:#172033;--light:#f3f5f8}*{box-sizing:border-box}
+body{margin:0;background:var(--light);font:16px/1.55 Arial,Helvetica,sans-serif;color:var(--ink)}
+header{background:var(--b);color:#fff;padding:25px max(20px,calc((100vw - 1100px)/2));border-bottom:4px solid var(--r)}
+header strong{font-size:27px;letter-spacing:.08em}header small{display:block;color:#dae2f7}
+header a{color:white;font-size:14px}
+main{max-width:1150px;margin:auto;padding:28px 22px 50px}
+h1{font-size:clamp(28px,4vw,40px);color:var(--b);margin:0 0 7px}h2{font-size:24px}
+.intro{margin-top:0;color:#435068}
+.search-panel,.result,.aside-panel,.about{background:white;padding:24px;border-radius:12px;border:1px solid #dce2ec}
+.search-panel{margin-bottom:20px}.search-box{display:flex;gap:10px}
+input{font:inherit;min-width:0;width:100%;padding:13px;border:1px solid #91a0b7;border-radius:7px}
+button{background:var(--b);color:#fff;padding:12px 21px;border:0;border-radius:7px;font:inherit;font-weight:bold;cursor:pointer}
+button:hover{background:var(--d)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:22px;align-items:start}
+.result{min-height:240px}#status{color:#58637a}#status[role=status]{min-height:24px}
+.sense{padding:13px 0;border-bottom:1px solid #e7eaf0}
+.sense:last-child{border-bottom:0}
+.sense b{display:block;color:var(--b);font-size:14px;margin-bottom:5px}
+.sense p{margin:0 0 7px}.example{font-style:italic;color:#58637a}
+.suggestions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.suggestions button{background:#eef2f8;color:var(--b);border:1px solid #bdcadc;padding:7px 10px;font-size:14px}
+.aside-panel{position:sticky;top:18px}
+.ad-label{font-size:12px;color:#596579;margin:0 0 8px}
+.promo-title{font-weight:bold;font-size:20px;color:var(--b)}
+.promo-copy{color:#435068;margin:8px 0 16px}
+.promo-link{display:inline-block;background:var(--b);color:white;padding:9px 13px;text-decoration:none;border-radius:6px;font-weight:bold}
+.promo-link:hover{text-decoration:underline}
+.about{margin-top:22px;font-size:14px;color:#536079}
+a{color:var(--b)}
+footer{text-align:center;color:#536079;font-size:13px;padding:20px}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.aside-panel{position:static}.search-box{flex-direction:column}.search-panel,.result,.aside-panel{padding:18px}}
+</style></head>
+<body>
+<header><strong>BRAINY ELEPHANT</strong><small>WORD LIBRARY · Independent English dictionary</small><a href="/">Brainy Elephant home</a></header>
+<main>
+<h1>Explore a word.</h1>
+<p class="intro">Search English definitions and examples from Open English WordNet 2025.</p>
+<section class="search-panel"><form id="searchForm"><label for="query"><strong>Word or phrase</strong></label>
+<div class="search-box"><input id="query" maxlength="100" autocomplete="off" placeholder="For example: colour" required><button type="submit">Search</button></div></form>
+</section>
+<div class="layout"><section class="result" aria-live="polite">
+<h2 id="resultTitle">Dictionary search</h2><p id="status" role="status">Enter a word or phrase to begin.</p><div id="definitions"></div><div class="suggestions" id="suggestions" aria-label="Similar starting words"></div>
+</section>
+<aside class="aside-panel" aria-label="Related educational promotion">
+<p class="ad-label">Advertisement · Brainy Elephant family</p><div class="promo-title" id="promoTitle"></div><p class="promo-copy" id="promoCopy"></p><a class="promo-link" id="promoLink" href="/">Explore</a>
+</aside></div>
+<section class="about"><h2>About this dictionary</h2>
+<p>Definitions and examples come from Open English WordNet 2025. The source includes different varieties of English and potentially sensitive vocabulary. Dictionary inclusion does not establish eligibility in a word game.</p>
+<p>Dictionary content © Open English WordNet contributors · <a href="https://en-word.net/" target="_blank" rel="noopener">Open English WordNet</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Adapted into searchable alphabetical data files. Searches are performed in your browser rather than sent to Brainy Elephant.</p></section>
+</main><footer>© 2026 Brainy Elephant Ltd · Education with a difference.</footer>
+<script>
+"use strict";
+(() => {
+ const promos=[
+  ["Brainy Elephant ESOL","Adult English courses, Entry 1 to Level 2. Introductory offer: £29.99.","Explore ESOL","https://brainyelephant.com/#esol-offer"],
+  ["Brainy Elephant Apps","Explore WordMaster, the Great British Test and more educational apps.","Explore apps","https://brainyelephant.com/#available"],
+  ["John Smythe Research","Free UK official-source searches for rights, legislation and public policy.","Explore research","https://www.johnsmythe.com/"]
+ ];
+ const ad=promos[Math.floor(Math.random()*promos.length)];
+ document.getElementById("promoTitle").textContent=ad[0];
+ document.getElementById("promoCopy").textContent=ad[1];
+ document.getElementById("promoLink").textContent=ad[2];
+ document.getElementById("promoLink").href=ad[3];
+ const form=document.getElementById("searchForm");
+ const input=document.getElementById("query");
+ const status=document.getElementById("status");
+ const title=document.getElementById("resultTitle");
+ const defs=document.getElementById("definitions");
+ const suggestions=document.getElementById("suggestions");
+ const cache=new Map();
+ async function load(letter){
+   if(cache.has(letter))return cache.get(letter);
+   const promise=(async()=>{
+     const response=await fetch("data/"+letter+".json.gz");
+     if(!response.ok)throw new Error("Dictionary data isn't available yet ("+response.status+").");
+     if(!("DecompressionStream" in window))throw new Error("This browser needs an update to search the compressed dictionary.");
+     const stream=response.body.pipeThrough(new DecompressionStream("gzip"));
+     const json=await new Response(stream).text();
+     return JSON.parse(json);
+   })();
+   cache.set(letter,promise);
+   try{return await promise}catch(error){cache.delete(letter);throw error}
+ }
+ function normalise(word){return word.trim().normalize("NFC").toLocaleLowerCase("en-GB");}
+ function add(tag,text,parent,cls){
+   const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;parent.appendChild(el);return el;
+ }
+ async function lookup(raw){
+   const q=normalise(raw);if(!q)return;
+   input.value=raw.trim();title.textContent=q;status.textContent="Searching dictionary…";
+   defs.replaceChildren();suggestions.replaceChildren();
+   const letter=/^[a-z]/.test(q)?q[0]:"_";
+   try{
+     const data=await load(letter);
+     const entry=data[q];
+     if(entry){
+       const senses=Array.isArray(entry.senses)?entry.senses:[];
+       status.textContent=senses.length+" meaning"+(senses.length===1?"":"s")+" found.";
+       for(const item of senses){
+         const block=document.createElement("div");block.className="sense";
+         add("b",item.part_of_speech||"Meaning",block);
+         add("p",item.definition||"",block);
+         for(const ex of (item.examples||[]).slice(0,2)){add("p",ex,block,"example");}
+         defs.appendChild(block);
+       }
+     } else {
+       status.textContent="No exact entry found. Try another spelling or a suggestion.";
+       const keys=Object.keys(data).filter(w=>w.startsWith(q)).slice(0,15);
+       if(keys.length){add("h3","Similar starting words",defs);
+         for(const word of keys){const b=add("button",word,suggestions);b.type="button";b.addEventListener("click",()=>lookup(word));}}
+     }
+   }catch(err){status.textContent=err.message||"Unable to load the dictionary."; }
+ }
+ form.addEventListener("submit",e=>{e.preventDefault();lookup(input.value);});
+ const params=new URLSearchParams(location.search);
+ const q=params.get("q");if(q){input.value=q.slice(0,100);lookup(input.value);}
+})();
+</script></body></html>
