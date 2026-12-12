@@ -38,8 +38,8 @@ import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private static final String PRODUCT_ID = "remove_ads";
-    // Test-only AdMob banner. Replace with a publisher-owned ad unit before release.
-    private static final String TEST_BANNER_ID = "ca-app-pub-3940256099942544/6300978111";
+    // Brainy Elephant Light Years Learning AdMob banner.
+    private static final String TEST_BANNER_ID = "ca-app-pub-4929777584795029/8795780899";
     private WebView web;
     private LinearLayout layout;
     private AdView banner;
