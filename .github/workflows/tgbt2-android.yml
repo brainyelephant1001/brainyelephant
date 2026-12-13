@@ -1,0 +1,38 @@
+name: TGBT2 Android Build
+
+on:
+  push:
+    branches: [tgbt2-android-build]
+    paths:
+      - 'TGBT2-Recovered-Android-Project/**'
+      - '.github/workflows/tgbt2-android.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: TGBT2-Recovered-Android-Project
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Build unsigned release and debug APK
+        run: gradle :app:assembleDebug :app:bundleRelease --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tgbt2-build-unsigned
+          path: |
+            TGBT2-Recovered-Android-Project/app/build/outputs/apk/debug/*.apk
+            TGBT2-Recovered-Android-Project/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 14
