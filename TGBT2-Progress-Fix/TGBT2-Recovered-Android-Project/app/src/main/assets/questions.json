@@ -1,0 +1,497 @@
+[
+  {
+    "id": "q001",
+    "prompt": "A stitch in time saves ____",
+    "answer": "nine"
+  },
+  {
+    "id": "q002",
+    "prompt": "Too many cooks spoil the ____",
+    "answer": "broth"
+  },
+  {
+    "id": "q003",
+    "prompt": "A bird in the hand is worth two in the ____",
+    "answer": "bush"
+  },
+  {
+    "id": "q004",
+    "prompt": "Don't count your chickens before they ____",
+    "answer": "hatch"
+  },
+  {
+    "id": "q005",
+    "prompt": "Every cloud has a silver ____",
+    "answer": "lining"
+  },
+  {
+    "id": "q006",
+    "prompt": "The early bird catches the ____",
+    "answer": "worm"
+  },
+  {
+    "id": "q007",
+    "prompt": "A watched pot never ____",
+    "answer": "boils"
+  },
+  {
+    "id": "q008",
+    "prompt": "When in Rome, do as the Romans ____",
+    "answer": "do"
+  },
+  {
+    "id": "q009",
+    "prompt": "Don't put all your eggs in one ____",
+    "answer": "basket"
+  },
+  {
+    "id": "q010",
+    "prompt": "Look before you ____",
+    "answer": "leap"
+  },
+  {
+    "id": "q011",
+    "prompt": "Better late than ____",
+    "answer": "never"
+  },
+  {
+    "id": "q012",
+    "prompt": "Actions speak louder than ____",
+    "answer": "words"
+  },
+  {
+    "id": "q013",
+    "prompt": "All that glitters is not ____",
+    "answer": "gold"
+  },
+  {
+    "id": "q014",
+    "prompt": "The grass is always greener on the other ____",
+    "answer": "side"
+  },
+  {
+    "id": "q015",
+    "prompt": "You can't judge a book by its ____",
+    "answer": "cover"
+  },
+  {
+    "id": "q016",
+    "prompt": "Don't cry over spilt ____",
+    "answer": "milk"
+  },
+  {
+    "id": "q017",
+    "prompt": "The pen is mightier than the ____",
+    "answer": "sword"
+  },
+  {
+    "id": "q018",
+    "prompt": "Honesty is the best ____",
+    "answer": "policy"
+  },
+  {
+    "id": "q019",
+    "prompt": "Practice makes ____",
+    "answer": "perfect"
+  },
+  {
+    "id": "q020",
+    "prompt": "No use crying over spilt ____",
+    "answer": "milk"
+  },
+  {
+    "id": "q021",
+    "prompt": "Two wrongs don't make a ____",
+    "answer": "right"
+  },
+  {
+    "id": "q022",
+    "prompt": "Rome wasn't built in a ____",
+    "answer": "day"
+  },
+  {
+    "id": "q023",
+    "prompt": "A rolling stone gathers no ____",
+    "answer": "moss"
+  },
+  {
+    "id": "q024",
+    "prompt": "Where there's smoke there's ____",
+    "answer": "fire"
+  },
+  {
+    "id": "q025",
+    "prompt": "Beggars can't be ____",
+    "answer": "choosers"
+  },
+  {
+    "id": "q026",
+    "prompt": "The proof of the pudding is in the ____",
+    "answer": "eating"
+  },
+  {
+    "id": "q027",
+    "prompt": "Don't bite the hand that ____ you",
+    "answer": "feeds"
+  },
+  {
+    "id": "q028",
+    "prompt": "You reap what you ____",
+    "answer": "sow"
+  },
+  {
+    "id": "q029",
+    "prompt": "Out of sight, out of ____",
+    "answer": "mind"
+  },
+  {
+    "id": "q030",
+    "prompt": "Birds of a feather flock ____",
+    "answer": "together"
+  },
+  {
+    "id": "q031",
+    "prompt": "A penny saved is a penny ____",
+    "answer": "earned"
+  },
+  {
+    "id": "q032",
+    "prompt": "The apple doesn't fall far from the ____",
+    "answer": "tree"
+  },
+  {
+    "id": "q033",
+    "prompt": "If it ain't broke, don't ____ it",
+    "answer": "fix"
+  },
+  {
+    "id": "q034",
+    "prompt": "There's no place like ____",
+    "answer": "home"
+  },
+  {
+    "id": "q035",
+    "prompt": "A leopard can't change its ____",
+    "answer": "spots"
+  },
+  {
+    "id": "q036",
+    "prompt": "Too little, too ____",
+    "answer": "late"
+  },
+  {
+    "id": "q037",
+    "prompt": "Better safe than ____",
+    "answer": "sorry"
+  },
+  {
+    "id": "q038",
+    "prompt": "An apple a day keeps the doctor ____",
+    "answer": "away"
+  },
+  {
+    "id": "q039",
+    "prompt": "Don't burn your ____",
+    "answer": "bridges"
+  },
+  {
+    "id": "q040",
+    "prompt": "A chain is only as strong as its weakest ____",
+    "answer": "link"
+  },
+  {
+    "id": "q041",
+    "prompt": "The best things in life are ____",
+    "answer": "free"
+  },
+  {
+    "id": "q042",
+    "prompt": "You can't have your cake and eat it ____",
+    "answer": "too"
+  },
+  {
+    "id": "q043",
+    "prompt": "The more the ____",
+    "answer": "merrier"
+  },
+  {
+    "id": "q044",
+    "prompt": "Many hands make light ____",
+    "answer": "work"
+  },
+  {
+    "id": "q045",
+    "prompt": "There's no smoke without ____",
+    "answer": "fire"
+  },
+  {
+    "id": "q046",
+    "prompt": "Strike while the iron is ____",
+    "answer": "hot"
+  },
+  {
+    "id": "q047",
+    "prompt": "Necessity is the mother of ____",
+    "answer": "invention"
+  },
+  {
+    "id": "q048",
+    "prompt": "Fortune favours the ____",
+    "answer": "brave"
+  },
+  {
+    "id": "q049",
+    "prompt": "A problem shared is a problem ____",
+    "answer": "halved"
+  },
+  {
+    "id": "q050",
+    "prompt": "A friend in need is a friend ____",
+    "answer": "indeed"
+  },
+  {
+    "id": "q051",
+    "prompt": "A bad workman blames his ____",
+    "answer": "tools"
+  },
+  {
+    "id": "q052",
+    "prompt": "Absence makes the heart grow ____",
+    "answer": "fonder"
+  },
+  {
+    "id": "q053",
+    "prompt": "The last straw that broke the camel's ____",
+    "answer": "back"
+  },
+  {
+    "id": "q054",
+    "prompt": "The pot calling the kettle ____",
+    "answer": "black"
+  },
+  {
+    "id": "q055",
+    "prompt": "A little knowledge is a dangerous ____",
+    "answer": "thing"
+  },
+  {
+    "id": "q056",
+    "prompt": "Don't put the cart before the ____",
+    "answer": "horse"
+  },
+  {
+    "id": "q057",
+    "prompt": "You can lead a horse to water but you can't make it ____",
+    "answer": "drink"
+  },
+  {
+    "id": "q058",
+    "prompt": "Make hay while the sun ____",
+    "answer": "shines"
+  },
+  {
+    "id": "q059",
+    "prompt": "A fool and his money are soon ____",
+    "answer": "parted"
+  },
+  {
+    "id": "q060",
+    "prompt": "The squeaky wheel gets the ____",
+    "answer": "grease"
+  },
+  {
+    "id": "q061",
+    "prompt": "Better the devil you ____",
+    "answer": "know"
+  },
+  {
+    "id": "q062",
+    "prompt": "It takes two to ____",
+    "answer": "tango"
+  },
+  {
+    "id": "q063",
+    "prompt": "Curiosity killed the ____",
+    "answer": "cat"
+  },
+  {
+    "id": "q064",
+    "prompt": "An eye for an ____",
+    "answer": "eye"
+  },
+  {
+    "id": "q065",
+    "prompt": "Don't make a mountain out of a ____",
+    "answer": "molehill"
+  },
+  {
+    "id": "q066",
+    "prompt": "The ends don't justify the ____",
+    "answer": "means"
+  },
+  {
+    "id": "q067",
+    "prompt": "The road to hell is paved with good ____",
+    "answer": "intentions"
+  },
+  {
+    "id": "q068",
+    "prompt": "There's more than one way to skin a ____",
+    "answer": "cat"
+  },
+  {
+    "id": "q069",
+    "prompt": "If the shoe fits, ____ it",
+    "answer": "wear"
+  },
+  {
+    "id": "q070",
+    "prompt": "Time and tide wait for no ____",
+    "answer": "man"
+  },
+  {
+    "id": "q071",
+    "prompt": "Don't cross the bridge until you come to ____",
+    "answer": "it"
+  },
+  {
+    "id": "q072",
+    "prompt": "The exception proves the ____",
+    "answer": "rule"
+  },
+  {
+    "id": "q073",
+    "prompt": "A drowning man will clutch at a ____",
+    "answer": "straw"
+  },
+  {
+    "id": "q074",
+    "prompt": "You can't teach an old dog new ____",
+    "answer": "tricks"
+  },
+  {
+    "id": "q075",
+    "prompt": "Don't look a gift horse in the ____",
+    "answer": "mouth"
+  },
+  {
+    "id": "q076",
+    "prompt": "The calm before the ____",
+    "answer": "storm"
+  },
+  {
+    "id": "q077",
+    "prompt": "A picture is worth a thousand ____",
+    "answer": "words"
+  },
+  {
+    "id": "q078",
+    "prompt": "First come, first ____",
+    "answer": "served"
+  },
+  {
+    "id": "q079",
+    "prompt": "A rising tide lifts all ____",
+    "answer": "boats"
+  },
+  {
+    "id": "q080",
+    "prompt": "The devil is in the ____",
+    "answer": "detail"
+  },
+  {
+    "id": "q081",
+    "prompt": "Never put off until tomorrow what you can do ____",
+    "answer": "today"
+  },
+  {
+    "id": "q082",
+    "prompt": "When the cat's away, the mice will ____",
+    "answer": "play"
+  },
+  {
+    "id": "q083",
+    "prompt": "A miss is as good as a ____",
+    "answer": "mile"
+  },
+  {
+    "id": "q084",
+    "prompt": "Easy come, easy ____",
+    "answer": "go"
+  },
+  {
+    "id": "q085",
+    "prompt": "It's no good shutting the stable door after the horse has ____",
+    "answer": "bolted"
+  },
+  {
+    "id": "q086",
+    "prompt": "A new broom sweeps ____",
+    "answer": "clean"
+  },
+  {
+    "id": "q087",
+    "prompt": "You can't make an omelette without breaking ____",
+    "answer": "eggs"
+  },
+  {
+    "id": "q088",
+    "prompt": "The bigger they are, the harder they ____",
+    "answer": "fall"
+  },
+  {
+    "id": "q089",
+    "prompt": "There's no accounting for ____",
+    "answer": "taste"
+  },
+  {
+    "id": "q090",
+    "prompt": "The writing is on the ____",
+    "answer": "wall"
+  },
+  {
+    "id": "q091",
+    "prompt": "You can't get blood out of a ____",
+    "answer": "stone"
+  },
+  {
+    "id": "q092",
+    "prompt": "One good turn deserves ____",
+    "answer": "another"
+  },
+  {
+    "id": "q093",
+    "prompt": "A fair day's pay for a fair day's ____",
+    "answer": "work"
+  },
+  {
+    "id": "q094",
+    "prompt": "You can't make a silk purse out of a sow's ____",
+    "answer": "ear"
+  },
+  {
+    "id": "q095",
+    "prompt": "The longest journey begins with a single ____",
+    "answer": "step"
+  },
+  {
+    "id": "q096",
+    "prompt": "A place for everything and everything in its ____",
+    "answer": "place"
+  },
+  {
+    "id": "q097",
+    "prompt": "Don't let the grass grow under your ____",
+    "answer": "feet"
+  },
+  {
+    "id": "q098",
+    "prompt": "The truth will ____",
+    "answer": "out"
+  },
+  {
+    "id": "q099",
+    "prompt": "A cat has nine ____",
+    "answer": "lives"
+  }
+]
