@@ -1,0 +1,22 @@
+name: Audit Word Roots advertising usage
+on:
+  workflow_dispatch:
+  push:
+    branches: [word-roots-v6-navigation-review]
+    paths:
+      - '.github/workflows/word-roots-ad-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect Word Roots source for advertising
+        run: |
+          mkdir -p /tmp/wordroots-audit
+          unzip -q Word-Roots-v6-Play-Release-Navigation-Fix.zip -d /tmp/wordroots-audit
+          echo '=== Advert SDK, plugin, permissions, ad-related configuration ==='
+          grep -RinEi 'admob|google_mobile_ads|ca-app-pub|ad[_ -]?id|advertis|banner[_ -]?ad|interstitial|rewarded|com.google.android.gms.permission.AD_ID|play-services-ads' /tmp/wordroots-audit --exclude='*.png' --exclude='*.jpg' --exclude='*.webp' --exclude='*.ogg' --exclude='*.ttf' --exclude='*.wav' || true
+          echo '=== Project file inventory ==='
+          find /tmp/wordroots-audit -maxdepth 3 -type f | sed -n '1,70p'
