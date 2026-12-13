@@ -48,6 +48,11 @@ jobs:
           mkdir -p /tmp/word-roots/android/build
           unzip -q "$HOME/.local/share/godot/export_templates/4.7.stable/android_source.zip" -d /tmp/word-roots/android/build
           test -f /tmp/word-roots/android/build/build.gradle || { echo "Godot Android template did not extract as expected"; find /tmp/word-roots/android/build -maxdepth 3 -type f | head -25; exit 1; }
+          # Align template's recorded version with the matching downloaded Godot 4.7 editor.
+          if [ -f /tmp/word-roots/android/build/.build_version ]; then
+            echo "4.7.stable" > /tmp/word-roots/android/build/.build_version
+          fi
+          find /tmp/word-roots/android/build -maxdepth 2 -name '*version*' -print
           echo "Android template installed"
       - name: Verify navigation changes
         run: |
