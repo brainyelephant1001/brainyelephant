@@ -35,27 +35,7 @@ jobs:
             pat=r'(?m)^(func '+fn+r'\([^\n]*\):\n)'
             s,n=re.subn(pat,lambda m:m.group(1)+'\tview_state = "'+state+'"\n',s,count=1)
             assert n==1,(fn,n)
-          nav='''\n# Android system Back and keyboard Escape navigate just like on-screen buttons.
-func navigate_back():
-	match view_state:
-		"home":
-			get_tree().quit()
-		"levels", "contribute", "about":
-			home()
-		"question", "reveal", "results":
-			level_select()
-		_:
-			home()
-
-func _notification(what):
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		navigate_back()
-
-func _unhandled_key_input(event: InputEvent):
-	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_ESCAPE or event.is_action_pressed("ui_cancel")):
-		get_viewport().set_input_as_handled()
-		navigate_back()
-\n'''
+          nav="\n# Android system Back and keyboard Escape navigate just like on-screen buttons.\nfunc navigate_back():\n\tmatch view_state:\n\t\t\"home\":\n\t\t\tget_tree().quit()\n\t\t\"levels\", \"contribute\", \"about\":\n\t\t\thome()\n\t\t\"question\", \"reveal\", \"results\":\n\t\t\tlevel_select()\n\t\t_:\n\t\t\thome()\n\nfunc _notification(what):\n\tif what == NOTIFICATION_WM_GO_BACK_REQUEST:\n\t\tnavigate_back()\n\nfunc _unhandled_key_input(event: InputEvent):\n\tif event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_ESCAPE or event.is_action_pressed(\"ui_cancel\")):\n\t\tget_viewport().set_input_as_handled()\n\t\tnavigate_back()\n"
           s=s+'\n'+nav
           files['main.gd']=s.encode('utf-8')
           p=files['project.godot'].decode('utf-8')
