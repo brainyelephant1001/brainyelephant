@@ -1,0 +1,84 @@
+name: Fix Word Roots v6 Android Back navigation
+on:
+  push:
+    branches: [word-roots-v6-navigation-review]
+    paths:
+      - '.github/workflows/word-roots-v6-fix.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Patch archived Godot source without touching the original
+        run: |
+          python3 - <<'PY'
+          import zipfile,re
+          old='Word-Roots-v6-Play-Release-Source.zip'
+          new='Word-Roots-v6-Play-Release-Navigation-Fix.zip'
+          with zipfile.ZipFile(old) as z:
+            items=[(x,z.read(x.filename)) for x in z.infolist()]
+          files={x.filename:d for x,d in items}
+          assert 'main.gd' in files and 'project.godot' in files, list(files)
+          s=files['main.gd'].decode('utf-8')
+          assert 'func _unhandled_key_input(' not in s
+          assert 'func _notification(' not in s
+          assert 'var view_state' not in s
+          # State is explicitly set on every visible screen, without modifying quiz/score logic.
+          s=s.replace('func _ready():','var view_state := "home"\n\nfunc _ready():',1)
+          states={'home':'home','level_select':'levels','question':'question','reveal':'reveal','results':'results','contribute':'contribute','about':'about'}
+          for fn,state in states.items():
+            pat=r'(?m)^(func '+fn+r'\([^\n]*\):\n)'
+            s,n=re.subn(pat,lambda m:m.group(1)+'\tview_state = "'+state+'"\n',s,count=1)
+            assert n==1,(fn,n)
+          nav='''\n# Android system Back and keyboard Escape navigate just like on-screen buttons.
+func navigate_back():
+	match view_state:
+		"home":
+			get_tree().quit()
+		"levels", "contribute", "about":
+			home()
+		"question", "reveal", "results":
+			level_select()
+		_:
+			home()
+
+func _notification(what):
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		navigate_back()
+
+func _unhandled_key_input(event: InputEvent):
+	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_ESCAPE or event.is_action_pressed("ui_cancel")):
+		get_viewport().set_input_as_handled()
+		navigate_back()
+\n'''
+          s=s+'\n'+nav
+          files['main.gd']=s.encode('utf-8')
+          p=files['project.godot'].decode('utf-8')
+          if 'quit_on_go_back=' in p:
+            p=re.sub(r'(?m)^quit_on_go_back=.*$', 'quit_on_go_back=false',p)
+          elif '[application]' in p:
+            p=p.replace('[application]','[application]\nrun/quit_on_go_back=false',1)
+          else:
+            p='[application]\nrun/quit_on_go_back=false\n'+p
+          files['project.godot']=p.encode('utf-8')
+          with zipfile.ZipFile(new,'w') as z:
+            for info,data in items:
+              z.writestr(info,files[info.filename])
+          with zipfile.ZipFile(new) as z:
+            assert 'func navigate_back():' in z.read('main.gd').decode()
+            assert b'run/quit_on_go_back=false' in z.read('project.godot')
+            assert z.testzip() is None
+          print("Patched:",new,"; original untouched; levels and quiz answers unchanged.")
+          PY
+      - name: Commit corrected source archive to isolated branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Word-Roots-v6-Play-Release-Navigation-Fix.zip
+          git commit -m "Fix Word Roots v6 Android Back navigation" || exit 0
+          git push origin HEAD:word-roots-v6-navigation-review
