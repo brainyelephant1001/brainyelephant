@@ -16,13 +16,13 @@ public class MainActivity extends Activity {
     private WebView webView;
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(Color.rgb(1,58,25));
-        getWindow().setNavigationBarColor(Color.rgb(1,58,25));
-        getWindow().getDecorView().setBackgroundColor(Color.rgb(1,58,25));
+        getWindow().setStatusBarColor(Color.BLACK);
+        getWindow().setNavigationBarColor(Color.BLACK);
+        getWindow().getDecorView().setBackgroundColor(Color.BLACK);
         final FrameLayout root=new FrameLayout(this);
-        root.setBackgroundColor(Color.rgb(1,58,25));
+        root.setBackgroundColor(Color.BLACK);
         webView=new WebView(this);
-        webView.setBackgroundColor(Color.rgb(1,64,27));
+        webView.setBackgroundColor(Color.BLACK);
         WebSettings s=webView.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);

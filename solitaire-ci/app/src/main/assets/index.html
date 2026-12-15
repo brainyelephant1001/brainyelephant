@@ -1,31 +1,31 @@
 <!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Brainy Elephant Solitaire</title>
 <style>
-*{box-sizing:border-box}html,body{height:100%;width:100%;margin:0;overflow:hidden;background:#02421b;color:#fff;font:13px Arial,Helvetica,sans-serif}
+*{box-sizing:border-box}html,body{height:100%;width:100%;margin:0;overflow:hidden;background:#323232;color:#ffffff;font:13px Arial,Helvetica,sans-serif}
 body{height:100vh;height:100dvh;display:flex;flex-direction:column}
-header{height:47px;flex:0 0 47px;padding:4px 10px;display:flex;align-items:center;gap:9px;background:#023716;border-bottom:1px solid #338351}
-.logo{height:37px;width:37px;background:white;border-radius:5px;object-fit:contain}header strong{font-size:20px;font-family:Georgia,serif}header small{display:block;color:#b1d2be;font-size:10px;letter-spacing:.5px;margin-top:2px}
+header{height:47px;flex:0 0 47px;padding:4px 10px;display:flex;align-items:center;gap:9px;background:#292929;border-bottom:1px solid #6e6e6e}
+.logo{height:37px;width:37px;background:white;border-radius:5px;object-fit:contain}header strong{font-size:20px;font-family:Georgia,serif}header small{display:block;color:#cacaca;font-size:10px;letter-spacing:.5px;margin-top:2px}
 .workspace{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 44px;overflow:hidden}
 .playarea{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;min-width:0;overflow:hidden}
-.board{min-height:0;min-width:0;display:grid;grid-template-rows:22px minmax(0,1.35fr) minmax(0,4.5fr);gap:6px;padding:4px 7px 0;overflow:hidden;background:radial-gradient(ellipse,#097339,#005225 75%)}
-.stats{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:11px;color:#d1f0da;white-space:nowrap}
-.stats .badge{border:1px solid #5caa76;border-radius:20px;padding:2px 7px}
+.board{min-height:0;min-width:0;display:grid;grid-template-rows:22px minmax(0,1.35fr) minmax(0,4.5fr);gap:6px;padding:4px 7px 0;overflow:hidden;background:radial-gradient(ellipse,#585858,#3d3d3d 75%)}
+.stats{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:11px;color:#e8e8e8;white-space:nowrap}
+.stats .badge{border:1px solid #969696;border-radius:20px;padding:2px 7px}
 .top,.tableau{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;min-height:0;min-width:0}
-.top{align-items:start}.slot{position:relative;min-width:0;height:var(--cardH,70px);border:1px solid #b3d3bc88;border-radius:5px;overflow:visible}
-.card{position:absolute;top:0;left:0;width:100%;height:100%;border:1px solid #d4e0dc;border-radius:5px;background:white;color:#1b2230;display:flex;flex-direction:column;justify-content:center;align-items:center;font-weight:750;line-height:1;box-shadow:0 1px 3px #0019;font-size:clamp(12px,3.5vw,22px)}
-.card .suit{font-size:1.14em}.card.red{color:#b51b2d}.card.back{background:#092b52;border:2px solid #fff}.card.back .mark{background:white;color:#111;padding:1px 2px;font:700 clamp(12px,3vw,20px) Georgia,serif;border-radius:2px}
-.card.selected{outline:3px solid #ffd147;z-index:50}
+.top{align-items:start}.slot{position:relative;min-width:0;height:var(--cardH,70px);border:1px solid #cbcbcb88;border-radius:5px;overflow:visible}
+.card{position:absolute;top:0;left:0;width:100%;height:100%;border:1px solid #dddddd;border-radius:5px;background:white;color:#222222;display:flex;flex-direction:column;justify-content:center;align-items:center;font-weight:750;line-height:1;box-shadow:0 1px 3px #01010199;font-size:clamp(12px,3.5vw,22px)}
+.card .suit{font-size:1.14em}.card.red{color:#b51b2d}.card.back{background:#272727;border:2px solid #ffffff}.card.back .mark{background:white;color:#111111;padding:1px 2px;font:700 clamp(12px,3vw,20px) Georgia,serif;border-radius:2px}
+.card.selected{outline:3px solid #d1d1d1;z-index:50}
 .foundation{display:flex;align-items:center;justify-content:center;font-size:18px;color:#ffffff55}.tableau{padding-top:3px;align-items:stretch}
 .pile{height:100%;min-height:0;overflow:visible}.pile .card{height:var(--cardH,70px)}
-.message{height:19px;min-height:19px;text-align:center;color:#ffe7a0;font-weight:700;font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:34px 26px;gap:4px;padding:3px 7px 5px;min-height:0;background:#034720}
-.controls button{min-width:0;min-height:0;color:white;font-weight:700;background:#08612d;border:1px solid #90c09a;border-radius:6px;padding:0 2px;font-size:12px}
-.controls #drawMode{grid-column:1/4;background:#064a25;font-weight:500}
-.ad-slot{min-height:0;min-width:0;display:flex;justify-content:center;align-items:center;background:#013716;border-top:1px solid #267248;color:#79ad8b;font-size:11px;letter-spacing:.6px}
-button,.slot,.card{touch-action:manipulation}button:focus-visible,.slot:focus-visible{outline:2px solid #ffd147}
+.message{height:19px;min-height:19px;text-align:center;color:#e7e7e7;font-weight:700;font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:34px 26px;gap:4px;padding:3px 7px 5px;min-height:0;background:#363636}
+.controls button{min-width:0;min-height:0;color:white;font-weight:700;background:#4a4a4a;border:1px solid #b3b3b3;border-radius:6px;padding:0 2px;font-size:12px}
+.controls #drawMode{grid-column:1/4;background:#393939;font-weight:500}
+.ad-slot{min-height:0;min-width:0;display:flex;justify-content:center;align-items:center;background:#292929;border-top:1px solid #5f5f5f;color:#9f9f9f;font-size:11px;letter-spacing:.6px}
+button,.slot,.card{touch-action:manipulation}button:focus-visible,.slot:focus-visible{outline:2px solid #d1d1d1}
 @media(orientation:landscape){
 header{height:32px;flex-basis:32px;padding:2px 10px}.logo{height:26px;width:26px}header strong{font-size:16px}header small{display:none}
 .workspace{grid-template-columns:minmax(0,1fr) 78px;grid-template-rows:minmax(0,1fr)}
-.ad-slot{border-top:0;border-left:1px solid #267248;writing-mode:vertical-rl}
+.ad-slot{border-top:0;border-left:1px solid #5f5f5f;writing-mode:vertical-rl}
 .playarea{grid-template-columns:minmax(0,1fr) 104px;grid-template-rows:minmax(0,1fr)}
 .board{grid-template-rows:18px minmax(0,1.3fr) minmax(0,4.7fr);padding:3px 5px 0;gap:3px}
 .stats{font-size:10px}.top,.tableau{gap:4px}
@@ -37,38 +37,38 @@ header{height:32px;flex-basis:32px;padding:2px 10px}.logo{height:26px;width:26px
 @media(orientation:landscape) and (max-height:310px){.board{grid-template-rows:16px minmax(0,1.3fr) minmax(0,4.7fr)}.stats{font-size:9px}}
 
 /* Premium felt-and-ivory playing card styling */
-:root{--felt:#073d20;--gold:#bea46a;--ivory:#fffdf8}
-html,body{background:#063c20}
-header{background:linear-gradient(110deg,#002916,#095028);border-bottom:1px solid #907e53}
+:root{--felt:#2f2f2f;--gold:#a5a5a5;--ivory:#fdfdfd}
+html,body{background:#2e2e2e}
+header{background:linear-gradient(110deg,#1f1f1f,#3e3e3e);border-bottom:1px solid #7f7f7f}
 header strong{font-family:Georgia,'Times New Roman',serif;letter-spacing:.2px}
-.workspace{background:#063c20}
-.board{background:radial-gradient(ellipse at 50% 38%,#12693b 0%,#07502b 50%,#03391f 100%)}
-.stats .badge{border-color:#bca66b;color:#ead4a4}
-.slot{border:1px solid #c8b67678;border-radius:6px}
-.foundation{color:#cdb77a88}
-.card{border:1px solid #dad1bf;background:linear-gradient(145deg,#fffdfa,#f9f5ed);border-radius:6px;color:#151515;box-shadow:0 2px 4px #001b0f8c;font-family:Georgia,'Times New Roman',serif;overflow:hidden}
-.card:before{content:'';pointer-events:none;position:absolute;inset:2px;border:1px solid #cbb78d66;border-radius:3px}
+.workspace{background:#2e2e2e}
+.board{background:radial-gradient(ellipse at 50% 38%,#535353 0%,#3e3e3e 50%,#2c2c2c 100%)}
+.stats .badge{border-color:#a6a6a6;color:#d5d5d5}
+.slot{border:1px solid #b5b5b578;border-radius:6px}
+.foundation{color:#b7b7b788}
+.card{border:1px solid #d2d2d2;background:linear-gradient(145deg,#fdfdfd,#f5f5f5);border-radius:6px;color:#151515;box-shadow:0 2px 4px #1414148c;font-family:Georgia,'Times New Roman',serif;overflow:hidden}
+.card:before{content:'';pointer-events:none;position:absolute;inset:2px;border:1px solid #b8b8b866;border-radius:3px}
 .card.red{color:#a81929}
 .card .idx{position:absolute;left:3px;top:2px;font-weight:700;font-size:clamp(11px,2.7vw,16px);line-height:1;text-align:center;z-index:2;letter-spacing:-.7px}
 .card .idx .corner-suit{display:block;font-size:.88em}
 .card .idx.bottom{left:auto;top:auto;right:3px;bottom:2px;transform:rotate(180deg)}
 .card .pip-field{position:absolute;inset:16% 12%;width:76%;height:68%;overflow:visible;pointer-events:none}
-.card .face-art{position:absolute;left:13%;right:13%;top:20%;bottom:20%;background-image:url('courts.jpg');background-repeat:no-repeat;background-size:300% 100%;border:1px solid #c29f59;border-radius:2px;box-shadow:inset 0 0 0 1px #fff5}
+.card .face-art{position:absolute;left:13%;right:13%;top:20%;bottom:20%;background-image:url('courts.jpg');background-repeat:no-repeat;background-size:300% 100%;border:1px solid #a1a1a1;border-radius:2px;box-shadow:inset 0 0 0 1px #ffffff55}
 .card .face-art.jack{background-position:0% 50%}
 .card .face-art.queen{background-position:50% 50%}
 .card .face-art.king{background-position:100% 50%}
-.card .ace-centre{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:clamp(22px,7vw,47px);line-height:1;text-shadow:0 1px 1px #9987}
-.card.back{background:#f7f3e9;border:2px solid #fdfbf5;padding:3px;box-shadow:0 2px 5px #0007}
-.card.back:before{border:1px solid #ebdbb5;inset:3px}
-.card.back .back-pattern{position:absolute;inset:6px;border:1px solid #ded5bc;border-radius:3px;background-color:#111519;
+.card .ace-centre{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:clamp(22px,7vw,47px);line-height:1;text-shadow:0 1px 1px #98989877}
+.card.back{background:#f3f3f3;border:2px solid #fbfbfb;padding:3px;box-shadow:0 2px 5px #00000077}
+.card.back:before{border:1px solid #dcdcdc;inset:3px}
+.card.back .back-pattern{position:absolute;inset:6px;border:1px solid #d5d5d5;border-radius:3px;background-color:#141414;
 background-image:repeating-radial-gradient(circle at 50% 50%,transparent 0px,transparent 4px,#ffffff26 5px,#ffffff26 6px),repeating-linear-gradient(45deg,transparent 0px,transparent 6px,#ffffff20 6px,#ffffff20 7px),repeating-linear-gradient(-45deg,transparent 0px,transparent 6px,#ffffff20 6px,#ffffff20 7px);display:flex;align-items:center;justify-content:center}
-.card.back .back-pattern:before{content:'❧';position:absolute;top:5%;left:4%;font-size:clamp(9px,2vw,14px);color:#f3e9d4}
-.card.back .back-pattern:after{content:'❧';position:absolute;bottom:5%;right:4%;transform:rotate(180deg);font-size:clamp(9px,2vw,14px);color:#f3e9d4}
-.card.back .mark{border:1px solid #e8d5ab;border-radius:50%;width:65%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:#121619;color:#fff;box-shadow:0 0 0 2px #d0b88e;font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:clamp(13px,3.6vw,24px)}
-.card.selected{outline:3px solid #ffcc4e}
-.controls{background:#063b21}
-.controls button{background:#11572f;border-color:#baa779;font-family:Georgia,'Times New Roman',serif}
-.ad-slot{background:#10341f;color:#ac9d76;border-color:#786a46}
+.card.back .back-pattern:before{content:'❧';position:absolute;top:5%;left:4%;font-size:clamp(9px,2vw,14px);color:#eaeaea}
+.card.back .back-pattern:after{content:'❧';position:absolute;bottom:5%;right:4%;transform:rotate(180deg);font-size:clamp(9px,2vw,14px);color:#eaeaea}
+.card.back .mark{border:1px solid #d6d6d6;border-radius:50%;width:65%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:#151515;color:#ffffff;box-shadow:0 0 0 2px #bababa;font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:clamp(13px,3.6vw,24px)}
+.card.selected{outline:3px solid #cecece}
+.controls{background:#2e2e2e}
+.controls button{background:#454545;border-color:#a8a8a8;font-family:Georgia,'Times New Roman',serif}
+.ad-slot{background:#2b2b2b;color:#9d9d9d;border-color:#6a6a6a}
 @media(orientation:landscape){
 .card .idx{font-size:clamp(10px,1.65vw,14px)}
 
