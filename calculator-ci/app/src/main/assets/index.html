@@ -1,6 +1,56 @@
 <!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Brainy Elephant Scientific Calculator</title><style>
-:root{--navy:#071b35;--blue:#012169;--accent:#176cd6;--pale:#eaf2fc}*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;background:var(--navy);color:#fff}body{display:flex;flex-direction:column}header{display:flex;align-items:center;gap:12px;padding:13px 15px 11px;background:#091f3a;border-bottom:1px solid #29415f}.logo{width:54px;height:54px;flex-shrink:0}header .title{font-size:19px;line-height:1.12;font-weight:750}header small{display:block;color:#c8d5e5;font-size:11px;margin-top:2px}.topline{display:flex;justify-content:space-between;align-items:center;margin:8px 0 9px;font-size:12px;color:#afc6e4}.topline button{font-size:13px;font-weight:700;color:#fff;border:1px solid #41658a;border-radius:20px;background:#143756;padding:7px 15px}main{padding:8px 10px 14px;width:100%;max-width:560px;margin:auto;flex:1}.screen{background:linear-gradient(#eff7ff,#d9e9f6);border:2px solid #6a93bc;border-radius:14px;min-height:118px;padding:13px;color:#0a203e;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}.expression{font-size:clamp(18px,5vw,26px);white-space:nowrap;overflow-x:auto;scrollbar-width:none}.answer{font-size:clamp(28px,8vw,41px);font-weight:750;text-align:right;white-space:nowrap;overflow:auto}.grid{display:grid;gap:6px;margin-top:9px}.fn{grid-template-columns:repeat(5,minmax(0,1fr))}.numbers{grid-template-columns:repeat(4,minmax(0,1fr))}.grid button{border:1px solid #36516d;border-radius:9px;color:#fff;background:linear-gradient(#263f5d,#142b45);font-size:clamp(14px,4vw,21px);font-weight:700;min-height:clamp(40px,7vh,56px);touch-action:manipulation}.grid button:active{filter:brightness(1.4)}.numbers button{background:linear-gradient(#fff,#e3edf6);color:#061a35;border-color:#bac8d7;font-size:clamp(19px,5vw,26px)}.numbers .operation{background:linear-gradient(#307ac7,#14509c);color:white;border-color:#4f96da}.numbers .equals{background:#1875e6;color:white;border-color:#459bff}.fn .utility{background:#26588b}.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.actions button{min-height:38px;border-radius:8px;background:#24496c;color:white;border:1px solid #4b749c;font-size:14px;font-weight:700}.notice{font-size:11px;color:#afc5dc;margin-top:11px;text-align:center}button{cursor:pointer}button:focus-visible{outline:2px solid #fff;outline-offset:1px}@media(min-height:850px){main{padding-top:15px}.screen{min-height:145px}.grid{gap:8px;margin-top:12px}.grid button{min-height:59px}}
-</style></head><body><header><img class="logo" src="be_monogram.png" alt="Brainy Elephant Be logo"><div class="title">Scientific<br>Calculator</div></header><main><div class="screen" role="region" aria-label="Calculator display"><div class="expression" id="expression">0</div><div class="answer" id="result" aria-live="polite">0</div></div><div class="topline"><span>Scientific · Works offline</span><button id="angle" type="button">DEG ▾</button></div><div class="grid fn" id="science"></div><div class="grid numbers" id="numbers"></div><div class="actions" id="actions"></div><p class="notice">Calculations stay on this device · Offline test build</p></main><script src="engine.js"></script><script>
+:root{--navy:#071b35;--blue:#012169;--accent:#176cd6}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Arial,Helvetica,sans-serif;background:var(--navy);color:#fff}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column}
+header{height:52px;flex:0 0 52px;display:flex;align-items:center;gap:9px;padding:4px 12px;background:#091f3a;border-bottom:1px solid #29415f;min-height:0}
+.logo{height:40px;width:40px;flex-shrink:0;object-fit:contain;background:white;border-radius:4px}
+header .title{font-size:17px;line-height:1.02;font-weight:750}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 44px;flex:1;min-height:0;min-width:0;overflow:hidden}
+main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.65fr) 30px minmax(0,3fr) minmax(0,4fr) 40px;gap:5px;min-height:0;min-width:0;padding:6px 7px;overflow:hidden}
+.screen{background:linear-gradient(#eff7ff,#d9e9f6);border:2px solid #6a93bc;border-radius:11px;padding:6px 10px;color:#0a203e;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.expression{font-size:clamp(15px,4.8vw,24px);white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.answer{font-size:clamp(23px,7.6vw,37px);font-weight:750;text-align:right;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.topline{display:flex;justify-content:space-between;align-items:center;min-height:0;font-size:11px;color:#afc6e4}
+.topline button{font-size:12px;font-weight:700;color:#fff;border:1px solid #41658a;border-radius:20px;background:#143756;padding:3px 13px;height:100%}
+.grid{display:grid;gap:4px;min-height:0;min-width:0}
+.fn{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+.numbers{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+.grid button,.actions button{min-width:0;min-height:0;padding:0;border:1px solid #36516d;border-radius:7px;color:#fff;background:linear-gradient(#263f5d,#142b45);font-size:clamp(12px,3.5vw,21px);font-weight:700;touch-action:manipulation}
+.grid button:active,.actions button:active{filter:brightness(1.4)}
+.numbers button{background:linear-gradient(#fff,#e3edf6);color:#061a35;border-color:#bac8d7;font-size:clamp(19px,5vw,27px)}
+.numbers .operation{background:linear-gradient(#307ac7,#14509c);color:white;border-color:#4f96da}
+.numbers .equals{background:#1875e6;color:white;border-color:#459bff}
+.actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:4px;min-height:0}
+.actions button{background:#24496c;border-color:#4b749c;font-size:14px}
+.ad-slot{min-width:0;min-height:0;border-top:1px solid #2c4766;background:#091e38;color:#718aa7;display:flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:.4px}
+button{cursor:pointer}button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+@media (orientation:landscape){
+ header{height:38px;flex-basis:38px;padding:2px 10px;gap:8px}
+ .logo{width:31px;height:31px}
+ header .title{font-size:14px;line-height:1}
+ header .title br{display:none}
+ .workspace{grid-template-columns:minmax(0,1fr) 82px;grid-template-rows:minmax(0,1fr)}
+ .ad-slot{border-top:0;border-left:1px solid #2c4766;writing-mode:vertical-rl}
+ main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1.45fr) 25px minmax(0,3fr) 31px;gap:4px;padding:4px 6px}
+ .screen{grid-column:1;grid-row:1;padding:3px 8px}
+ .topline{grid-column:1;grid-row:2}
+ .fn{grid-column:1;grid-row:3;gap:3px}
+ .actions{grid-column:1;grid-row:4;gap:3px}
+ .numbers{grid-column:2;grid-row:1/5;gap:4px}
+ .grid button{font-size:clamp(12px,2.1vw,19px)}
+ .numbers button{font-size:clamp(17px,2.6vw,26px)}
+ .expression{font-size:clamp(14px,2vw,20px)}
+ .answer{font-size:clamp(21px,3.5vw,30px)}
+ .actions button{font-size:12px}
+}
+@media (orientation:landscape) and (max-height:340px){
+ header{height:30px;flex-basis:30px}.logo{width:25px;height:25px}
+ main{grid-template-rows:minmax(0,1.2fr) 23px minmax(0,3fr) 26px;gap:3px;padding:3px 5px}
+ .grid{gap:2px}.actions button{font-size:11px}.topline{font-size:10px}
+}
+
+</style></head><body><header><img class="logo" src="be_monogram.png" alt="Brainy Elephant Be logo"><div class="title">Scientific<br>Calculator</div></header><div class="workspace"><main><div class="screen" role="region" aria-label="Calculator display"><div class="expression" id="expression">0</div><div class="answer" id="result" aria-live="polite">0</div></div><div class="topline"><span>Scientific · Works offline</span><button id="angle" type="button">DEG ▾</button></div><div class="grid fn" id="science"></div><div class="grid numbers" id="numbers"></div><div class="actions" id="actions"></div></main><aside class="ad-slot" aria-label="Reserved advertising area">Ad space</aside></div><script src="engine.js"></script><script>
 'use strict';const core=window.BrainyCalculator;let input='',ans=0,degrees=true,error='';const expr=document.getElementById('expression'),result=document.getElementById('result');
 const science=[['sin','sin('],['cos','cos('],['tan','tan('],['ln','ln('],['log','log('],['√','sqrt('],['x²','^2'],['xʸ','^'],['x!','!'],['%','%'],['π','pi'],['e','e'],['(', '('],[')',')'],['1/x','^-1']];const numbers=[['7','7'],['8','8'],['9','9'],['÷','/'],['4','4'],['5','5'],['6','6'],['×','*'],['1','1'],['2','2'],['3','3'],['−','-'],['0','0'],['.','.'],['=','='],['+','+']];const actions=[['AC','AC'],['⌫','BACK'],['Ans','Ans'],['±','SIGN']];
 function label(s){return s.replaceAll('sqrt(','√(').replaceAll('pi','π').replaceAll('*','×').replaceAll('/','÷');}
