@@ -35,6 +35,48 @@ header{height:32px;flex-basis:32px;padding:2px 10px}.logo{height:26px;width:26px
 .message{position:absolute;bottom:0;left:7px;width:calc(100% - 200px);height:16px;pointer-events:none;font-size:10px}
 }
 @media(orientation:landscape) and (max-height:310px){.board{grid-template-rows:16px minmax(0,1.3fr) minmax(0,4.7fr)}.stats{font-size:9px}}
+
+/* Premium felt-and-ivory playing card styling */
+:root{--felt:#073d20;--gold:#bea46a;--ivory:#fffdf8}
+html,body{background:#063c20}
+header{background:linear-gradient(110deg,#002916,#095028);border-bottom:1px solid #907e53}
+header strong{font-family:Georgia,'Times New Roman',serif;letter-spacing:.2px}
+.workspace{background:#063c20}
+.board{background:radial-gradient(ellipse at 50% 38%,#12693b 0%,#07502b 50%,#03391f 100%)}
+.stats .badge{border-color:#bca66b;color:#ead4a4}
+.slot{border:1px solid #c8b67678;border-radius:6px}
+.foundation{color:#cdb77a88}
+.card{border:1px solid #dad1bf;background:linear-gradient(145deg,#fffdfa,#f9f5ed);border-radius:6px;color:#151515;box-shadow:0 2px 4px #001b0f8c;font-family:Georgia,'Times New Roman',serif;overflow:hidden}
+.card:before{content:'';pointer-events:none;position:absolute;inset:2px;border:1px solid #cbb78d66;border-radius:3px}
+.card.red{color:#a81929}
+.card .idx{position:absolute;left:3px;top:2px;font-weight:700;font-size:clamp(11px,2.7vw,16px);line-height:1;text-align:center;z-index:2;letter-spacing:-.7px}
+.card .idx .corner-suit{display:block;font-size:.88em}
+.card .idx.bottom{left:auto;top:auto;right:3px;bottom:2px;transform:rotate(180deg)}
+.card .pip{position:absolute;transform:translate(-50%,-50%);font-size:clamp(10px,3vw,20px);font-family:'Times New Roman',serif;line-height:1}
+.card .face-art{position:absolute;left:13%;right:13%;top:20%;bottom:20%;background-image:url('courts.jpg');background-repeat:no-repeat;background-size:300% 100%;border:1px solid #c29f59;border-radius:2px;box-shadow:inset 0 0 0 1px #fff5}
+.card .face-art.jack{background-position:0% 50%}
+.card .face-art.queen{background-position:50% 50%}
+.card .face-art.king{background-position:100% 50%}
+.card .ace-centre{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:clamp(22px,7vw,47px);line-height:1;text-shadow:0 1px 1px #9987}
+.card.back{background:#f7f3e9;border:2px solid #fdfbf5;padding:3px;box-shadow:0 2px 5px #0007}
+.card.back:before{border:1px solid #ebdbb5;inset:3px}
+.card.back .back-pattern{position:absolute;inset:6px;border:1px solid #ded5bc;border-radius:3px;background-color:#111519;
+background-image:repeating-radial-gradient(circle at 50% 50%,transparent 0px,transparent 4px,#ffffff26 5px,#ffffff26 6px),repeating-linear-gradient(45deg,transparent 0px,transparent 6px,#ffffff20 6px,#ffffff20 7px),repeating-linear-gradient(-45deg,transparent 0px,transparent 6px,#ffffff20 6px,#ffffff20 7px);display:flex;align-items:center;justify-content:center}
+.card.back .back-pattern:before{content:'❧';position:absolute;top:5%;left:4%;font-size:clamp(9px,2vw,14px);color:#f3e9d4}
+.card.back .back-pattern:after{content:'❧';position:absolute;bottom:5%;right:4%;transform:rotate(180deg);font-size:clamp(9px,2vw,14px);color:#f3e9d4}
+.card.back .mark{border:1px solid #e8d5ab;border-radius:50%;width:65%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:#121619;color:#fff;box-shadow:0 0 0 2px #d0b88e;font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:clamp(13px,3.6vw,24px)}
+.card.selected{outline:3px solid #ffcc4e}
+.controls{background:#063b21}
+.controls button{background:#11572f;border-color:#baa779;font-family:Georgia,'Times New Roman',serif}
+.ad-slot{background:#10341f;color:#ac9d76;border-color:#786a46}
+@media(orientation:landscape){
+.card .idx{font-size:clamp(10px,1.65vw,14px)}
+.card .pip{font-size:clamp(11px,2.3vw,18px)}
+.card .ace-centre{font-size:clamp(21px,4.5vw,42px)}
+.card .face-art{top:16%;bottom:16%}
+.card.back .mark{font-size:clamp(12px,2.2vw,19px)}
+}
+
 </style></head>
 <body><header><img class="logo" src="be-logo.svg" alt="Be"><div><strong>Solitaire</strong><small>BRAINY ELEPHANT · KLONDIKE</small></div></header>
 <div class="workspace"><div class="playarea"><section class="board"><div class="stats"><span id="counter">Moves 0 · Time 00:00</span><span class="badge" id="mode">DRAW 1</span></div><div class="top" id="top"></div><div class="tableau" id="tableau"></div></section>
@@ -44,9 +86,44 @@ header{height:32px;flex-basis:32px;padding:2px 10px}.logo{height:26px;width:26px
 const {Game,rank,otherColor}=window.BrainySolitaire,suits=['♠','♥','♣','♦'],game=new Game(),SAVE_KEY='brainy-solitaire-save-v1';
 try{const saved=localStorage.getItem(SAVE_KEY);if(saved)game.restore(saved)}catch(e){}
 let selected=null;const byId=id=>document.getElementById(id);
-function card(c,chosen=false){const el=document.createElement('div');el.className='card '+(!c.up?'back':otherColor(c)?'red':'')+(chosen?' selected':'');
-if(!c.up){const b=document.createElement('span');b.className='mark';b.textContent='Be';el.append(b)}
-else{const n=document.createElement('span');n.textContent=rank(c.v);const u=document.createElement('span');u.className='suit';u.textContent=suits[c.s];el.append(n,u)}return el}
+const pipPositions={
+  2:[[50,26],[50,74]],
+  3:[[50,22],[50,50],[50,78]],
+  4:[[29,25],[71,25],[29,75],[71,75]],
+  5:[[29,25],[71,25],[50,50],[29,75],[71,75]],
+  6:[[29,22],[71,22],[29,50],[71,50],[29,78],[71,78]],
+  7:[[29,22],[71,22],[50,34],[29,50],[71,50],[29,78],[71,78]],
+  8:[[29,22],[71,22],[50,35],[29,50],[71,50],[50,65],[29,78],[71,78]],
+  9:[[29,19],[71,19],[29,39],[71,39],[50,50],[29,61],[71,61],[29,81],[71,81]],
+  10:[[29,19],[71,19],[50,28],[29,39],[71,39],[29,61],[71,61],[50,72],[29,81],[71,81]]
+};
+function card(c,chosen=false){
+ const el=document.createElement('div');
+ el.className='card '+(!c.up?'back':otherColor(c)?'red':'')+(chosen?' selected':'');
+ if(!c.up){
+   const pattern=document.createElement('div');pattern.className='back-pattern';
+   const logo=document.createElement('span');logo.className='mark';logo.textContent='Be';
+   pattern.append(logo);el.append(pattern);return el;
+ }
+ for(const bottom of [false,true]){
+   const corner=document.createElement('span');corner.className='idx'+(bottom?' bottom':'');
+   corner.textContent=rank(c.v);
+   const suit=document.createElement('span');suit.className='corner-suit';suit.textContent=suits[c.s];corner.append(suit);el.append(corner);
+ }
+ if(c.v===1){
+   const ace=document.createElement('span');ace.className='ace-centre';ace.textContent=suits[c.s];el.append(ace);
+ }else if(c.v>=11){
+   const face=document.createElement('div');
+   face.className='face-art '+({11:'jack',12:'queen',13:'king'}[c.v]);
+   el.append(face);
+ }else{
+   for(const [x,y] of pipPositions[c.v]){
+     const pip=document.createElement('span');pip.className='pip';pip.style.left=x+'%';pip.style.top=y+'%';pip.textContent=suits[c.s];
+     el.append(pip);
+   }
+ }
+ return el;
+}
 function selection(type,col,start){return selected?.type===type&&selected.col===col&&selected.start===start}
 function setMessage(x){byId('message').textContent=x}
 function actSource(type,col,start){if(selected&&selection(type,col,start)){const c=game.source(type,col,start);if(c.length===1&&game.move(type,col,start,'foundation',c[0].s)){selected=null;setMessage('Moved to foundation');render();return}selected=null;render();return}selected={type,col,start};render()}
