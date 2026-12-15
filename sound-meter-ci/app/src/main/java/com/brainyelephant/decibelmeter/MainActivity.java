@@ -175,11 +175,11 @@ public class MainActivity extends Activity {
   Uri uri=data.getData();
   try(OutputStream output=getContentResolver().openOutputStream(uri);
       OutputStreamWriter writer=new OutputStreamWriter(output,StandardCharsets.UTF_8)){
-   writer.write("Brainy Elephant Sound Meter - estimated values, not calibrated dB SPL\\n");
-   writer.write(String.format(Locale.UK,"Minimum,%.1f,Average,%.1f,Maximum,%.1f,Offset,%.0f\\n",min,sum/count,max,offset));
-   writer.write("Timestamp (Unix ms),Estimated dB\\n");
+   writer.write("Brainy Elephant Sound Meter - estimated values, not calibrated dB SPL\n");
+   writer.write(String.format(Locale.UK,"Minimum,%.1f,Average,%.1f,Maximum,%.1f,Offset,%.0f\n",min,sum/count,max,offset));
+   writer.write("Timestamp (Unix ms),Estimated dB\n");
    // Snapshot the result on the UI thread, preventing concurrent modification during export.
-   for(String row:new ArrayList<>(measurementRows)){writer.write(row);writer.write("\\n");}
+   for(String row:new ArrayList<>(measurementRows)){writer.write(row);writer.write("\n");}
    writer.flush();
    Toast.makeText(this,"Result saved",Toast.LENGTH_LONG).show();
   }catch(Exception e){Toast.makeText(this,"Couldn't save result",Toast.LENGTH_LONG).show();}
