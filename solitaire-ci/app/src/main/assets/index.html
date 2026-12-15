@@ -98,7 +98,7 @@ background-image:repeating-radial-gradient(circle at 50% 50%,transparent 0px,tra
 </style></head>
 <body><header><img class="logo" src="be-logo.svg" alt="Be"><div><strong>Solitaire</strong><small>BRAINY ELEPHANT · KLONDIKE</small></div></header>
 <div class="workspace"><div class="playarea"><section class="board"><div class="stats"><span id="counter">Moves 0 · Time 00:00</span><span class="badge" id="mode">DRAW 1</span></div><div class="top" id="top"></div><div class="tableau" id="tableau"></div></section>
-<div class="controls"><div class="draw-slots" id="drawSlots" aria-label="Draw and waste piles"></div><button id="new">New game</button><button id="undo">Undo</button><button id="hint">Hint</button><button id="drawMode">Draw 3 mode</button></div><div class="message" id="message" aria-live="polite"></div></div><aside class="ad-slot" aria-label="Reserved advertising area">Ad space</aside></div>
+<div class="controls"><div class="draw-slots" id="drawSlots" aria-label="Draw and waste piles"></div><button id="new">New game</button><button id="undo">Undo</button><button id="hint">Hint</button><button id="drawMode">Shuffle Deck</button></div><div class="message" id="message" aria-live="polite"></div></div><aside class="ad-slot" aria-label="Reserved advertising area">Ad space</aside></div>
 <script src="engine.js"></script><script>
 'use strict';
 const {Game,rank,otherColor}=window.BrainySolitaire,suits=['♠','♥','♣','♦'],game=new Game(),SAVE_KEY='brainy-solitaire-save-v1';
@@ -189,7 +189,7 @@ game.tableau.forEach((pile,i)=>{const box=document.createElement('div');box.clas
 pile.forEach((c,j)=>{const wrap=document.createElement('div');wrap.className='stack';wrap.style.cssText='position:absolute;left:0;right:0;height:var(--cardH);z-index:'+(j+1);wrap.appendChild(card(c,selection('tableau',i,j)));
 clickable(wrap,()=>{if(selected&&!selection('tableau',i,j)){if(selected.type==='tableau'&&selected.col===i){if(c.up)actSource('tableau',i,j);return}actTarget('tableau',i)}else if(c.up)actSource('tableau',i,j)},c.up?rank(c.v)+suits[c.s]:'Face-down card');box.append(wrap)});cols.append(box)});
 updateStats();requestAnimationFrame(layoutCards)}
-function updateStats(){const sec=game.seconds();byId('counter').textContent='Moves '+game.moves+' · Time '+String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');byId('mode').textContent='DRAW '+game.drawCount;byId('drawMode').textContent='Change to Draw '+(game.drawCount===1?3:1)}
+function updateStats(){const sec=game.seconds();byId('counter').textContent='Moves '+game.moves+' · Time '+String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');byId('mode').textContent='DRAW '+game.drawCount;byId('drawMode').textContent='Shuffle Deck'}
 byId('new').onclick=()=>{if(game.moves>0&&!confirm('Start a new game?'))return;game.newGame();selected=null;setMessage('');render()};
 byId('undo').onclick=()=>{if(game.undo()){selected=null;setMessage('Move undone');render()}else setMessage('Nothing to undo')};
 byId('hint').onclick=()=>{
@@ -208,7 +208,7 @@ byId('hint').onclick=()=>{
  setMessage('Move '+rank(c.v)+suits[c.s]+' from '+from+' to '+dest);
  render();
 };
-byId('drawMode').onclick=()=>{if(game.moves>0&&!confirm('Changing draw mode starts a new game. Continue?'))return;game.setDrawCount(game.drawCount===1?3:1);selected=null;setMessage('');render()};
+byId('drawMode').onclick=()=>{if(game.moves>0&&!confirm('Shuffle and deal a new game? Your current game will be lost.'))return;game.newGame();selected=null;setMessage('New deck shuffled');render()};
 function save(){try{localStorage.setItem(SAVE_KEY,game.save())}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});window.addEventListener('pagehide',save);window.addEventListener('resize',()=>requestAnimationFrame(layoutCards));
 setInterval(updateStats,1000);render();
