@@ -25,10 +25,109 @@ draw(){if(!this.stock.length){if(!this.waste.length)return false;this.remember()
 this.remember();for(let i=0;i<this.drawCount&&this.stock.length;i++){const c=this.stock.pop();c.up=true;this.waste.push(c)}this.moves++;return true}
 setDrawCount(n){if(n!==1&&n!==3)throw Error('Invalid draw mode');this.drawCount=n;this.newGame()}
 checkWin(){const sec=this.seconds();this.won=this.foundations.every(p=>p.length===13);if(this.won)this.elapsed=sec}
-hint(){for(let i=0;i<7;i++){const t=this.tableau[i];if(t.length){const c=t.at(-1);if(c.up&&this.foundations[c.s].length===c.v-1)return {type:'tableau',col:i,start:t.length-1,target:'foundation',index:c.s}}}
-if(this.waste.length){const c=this.waste.at(-1);if(this.foundations[c.s].length===c.v-1)return {type:'waste',col:0,start:0,target:'foundation',index:c.s}}
-for(let i=0;i<7;i++){const t=this.tableau[i];for(let j=0;j<t.length;j++){if(!t[j].up)continue;const c=t[j];for(let k=0;k<7;k++){if(k===i)continue;const top=this.tableau[k].at(-1);if(top?top.v===c.v+1&&otherColor(top)!==otherColor(c):c.v===13&&j>0)return {type:'tableau',col:i,start:j,target:'tableau',index:k}}}}
-if(this.stock.length||this.waste.length)return {type:'stock'};return null}
+/* Only offer moves that reveal a card, advance foundations, or play from waste.
+   Moving an already exposed run back and forth is not progress. */
+usefulMove(type,col,start,card){
+ if(this.foundations[card.s].length===card.v-1)
+   return {type,col,start,target:'foundation',index:card.s};
+ if(type==='waste'){
+   for(let k=0;k<7;k++){
+     const top=this.tableau[k].at(-1);
+     if(top ? top.v===card.v+1 && otherColor(top)!==otherColor(card) : card.v===13)
+       return {type,col,start,target:'tableau',index:k};
+   }
+ }
+ return null;
+}
+tableauHint(){
+ for(let i=0;i<7;i++){
+   const t=this.tableau[i];if(!t.length)continue;
+   const c=t.at(-1);
+   if(c.up&&this.foundations[c.s].length===c.v-1)
+     return {type:'tableau',col:i,start:t.length-1,target:'foundation',index:c.s};
+ }
+ // Only move tableau stacks when the move exposes a genuinely hidden card.
+ for(let i=0;i<7;i++){
+   const t=this.tableau[i];
+   for(let j=1;j<t.length;j++){
+     if(!t[j].up || t[j-1].up || !this.source('tableau',i,j).length)continue;
+     const c=t[j];
+     for(let k=0;k<7;k++){
+       if(k===i)continue;
+       const top=this.tableau[k].at(-1);
+       if(top ? top.v===c.v+1&&otherColor(top)!==otherColor(c) : c.v===13)
+         return {type:'tableau',col:i,start:j,target:'tableau',index:k};
+     }
+   }
+ }
+ return null;
+}
+/* Follow each distinct stock/waste configuration to see whether drawing
+   actually exposes a useful waste card, instead of advising endless redeals. */
+reachableStockMove(){
+ let stock=this.stock.map(c=>({...c})),waste=this.waste.map(c=>({...c}));
+ const seen=new Set();
+ const key=()=>stock.map(c=>c.s*13+c.v).join(',')+'|'+waste.map(c=>c.s*13+c.v).join(',');
+ for(let turns=0;turns<110;turns++){
+   const state=key();if(seen.has(state))return null;seen.add(state);
+   if(stock.length===0){
+     if(!waste.length)return null;
+     stock=waste.reverse().map(c=>({...c,up:false}));waste=[];
+   }else{
+     for(let j=0;j<this.drawCount && stock.length;j++){
+       const c=stock.pop();c.up=true;waste.push(c);
+     }
+   }
+   const c=waste.at(-1);
+   if(c && this.usefulMove('waste',0,0,c))
+     return {type:'stock',card:c,target:'waste'};
+ }
+ return null;
+}
+/* Auto-complete only when every remaining card is visible and a
+   legal sequence to all four foundations has been verified in advance. */
+canAutoFinish(){
+ if(this.won||this.stock.length||this.waste.length)return false;
+ if(this.tableau.some(p=>p.some(c=>!c.up)))return false;
+ const table=this.tableau.map(p=>p.slice()),foundation=this.foundations.map(p=>p.length);
+ let moved=0;
+ for(let step=0;step<52;step++){
+   let changed=false;
+   for(const pile of table){
+     if(!pile.length)continue;
+     const c=pile.at(-1);
+     if(foundation[c.s]===c.v-1){foundation[c.s]++;pile.pop();moved++;changed=true;}
+   }
+   if(!changed)break;
+ }
+ return moved>0 && foundation.every(n=>n===13);
+}
+autoFinish(){
+ if(!this.canAutoFinish())return false;
+ for(let step=0;step<52&&!this.won;step++){
+   let changed=false;
+   for(let i=0;i<7;i++){
+     const pile=this.tableau[i],c=pile.at(-1);
+     if(c && this.foundations[c.s].length===c.v-1){
+       if(this.move('tableau',i,pile.length-1,'foundation',c.s))changed=true;
+     }
+   }
+   if(!changed)break;
+ }
+ return this.won;
+}
+hint(){
+ if(this.won)return {type:'won'};
+ if(this.canAutoFinish())return {type:'finish'};
+ const tableau=this.tableauHint();if(tableau)return tableau;
+ if(this.waste.length){
+   const c=this.waste.at(-1);
+   const move=this.usefulMove('waste',0,0,c);
+   if(move)return move;
+ }
+ const stock=this.reachableStockMove();if(stock)return stock;
+ return null;
+}
 }
 g.BrainySolitaire={Game,rank,otherColor};
 })(typeof window!=='undefined'?window:globalThis);
