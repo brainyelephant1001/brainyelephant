@@ -37,6 +37,22 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee /tmp/sound-meter-badging.txt
           grep -F "package: name='com.brainyelephant.decibelmeter' versionCode='6' versionName='1.0.4-rc5'" /tmp/sound-meter-badging.txt
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
+      - name: Build unsigned Play testing Android App Bundle
+        working-directory: sound-meter-ci
+        run: gradle --no-daemon --stacktrace :app:bundleRelease
+      - name: Check Play testing bundle structure
+        run: |
+          AAB=sound-meter-ci/app/build/outputs/bundle/release/app-release.aab
+          test -s "$AAB"
+          unzip -t "$AAB"
+          unzip -Z1 "$AAB" | grep -Fx 'base/manifest/AndroidManifest.xml'
+          echo "Unsigned Play AAB built. Signing with a durable upload key is required before Play Console accepts it."
+      - name: Archive unsigned Play testing bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Brainy-Elephant-Sound-Meter-Play-AAB-UNSIGNED
+          path: sound-meter-ci/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
       - name: Archive build for internal verification
         uses: actions/upload-artifact@v4
         with:
