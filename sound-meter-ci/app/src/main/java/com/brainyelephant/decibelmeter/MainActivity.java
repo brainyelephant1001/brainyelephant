@@ -8,6 +8,7 @@ import android.os.*;
 import android.view.*;
 import android.widget.*;
 import com.google.android.gms.ads.*;
+import com.google.android.ump.*;
 import java.util.Locale;
 import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -16,15 +17,21 @@ public class MainActivity extends Activity {
  static final int WHITE=0xfffafafa,BLACK=0xff101010,GREEN=0xff16d34e,AMBER=0xffffc329,RED=0xfff23434;
  final Handler ui=new Handler(Looper.getMainLooper()); final AtomicBoolean running=new AtomicBoolean(false);
  AudioRecord audio; Thread worker; TextView number,condition,summary,offsetText; Button start;
- Gauge gauge; Plot plot; AdView ad; double offset=0,min=999,max=0,sum=0;long count=0; boolean visible=false;
+ Gauge gauge; Plot plot; AdView ad; Button privacyButton; ConsentInformation consentInfo; boolean adsRequested=false; double offset=0,min=999,max=0,sum=0;long count=0; boolean visible=false;
  int dp(float n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}
  TextView text(String s,int size){TextView v=new TextView(this);v.setText(s);v.setTextColor(WHITE);v.setTextSize(size);v.setGravity(Gravity.CENTER);return v;}
  LinearLayout vertical(){LinearLayout v=new LinearLayout(this);v.setOrientation(1);return v;}
  Button button(String s){Button b=new Button(this);b.setText(s);b.setTextColor(BLACK);b.setTypeface(Typeface.SERIF,Typeface.BOLD);b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(WHITE));return b;}
  @Override public void onCreate(Bundle b){super.onCreate(b);offset=getPreferences(0).getFloat("offset",0);construct();
-  MobileAds.initialize(this,unused->{});ad=new AdView(this);ad.setAdSize(AdSize.BANNER);
-  ad.setAdUnitId("ca-app-pub-3940256099942544/6300978111");
-  ((FrameLayout)findViewById(6203)).addView(ad);ad.loadAd(new AdRequest.Builder().build());
+  consentInfo=UserMessagingPlatform.getConsentInformation(this);
+  ConsentRequestParameters params=new ConsentRequestParameters.Builder().build();
+  consentInfo.requestConsentInfoUpdate(this,params,()->{
+   updatePrivacyButton();
+   UserMessagingPlatform.loadAndShowConsentFormIfRequired(this,error->{
+    updatePrivacyButton();loadTestAdsIfAllowed();
+   });
+   loadTestAdsIfAllowed();
+  },error->{updatePrivacyButton();loadTestAdsIfAllowed();});
  }
  void construct(){
   LinearLayout root=vertical();root.setBackgroundColor(BLACK);setContentView(root);
@@ -49,10 +56,28 @@ public class MainActivity extends Activity {
   offsetText=text("",17);cal.addView(minus,new LinearLayout.LayoutParams(dp(56),dp(50)));
   cal.addView(offsetText,new LinearLayout.LayoutParams(0,dp(50),1));cal.addView(plus,new LinearLayout.LayoutParams(dp(56),dp(50)));
   body.addView(cal);showOffset();minus.setOnClickListener(v->adjust(-1));plus.setOnClickListener(v->adjust(1));
+  privacyButton=button("PRIVACY OPTIONS");privacyButton.setVisibility(View.GONE);body.addView(privacyButton);
+  privacyButton.setOnClickListener(v->UserMessagingPlatform.showPrivacyOptionsForm(this,error->{
+   updatePrivacyButton();loadTestAdsIfAllowed();
+  }));
   TextView warning=text("Approximate microphone estimate, not a certified sound-pressure meter. No audio is saved or uploaded.",12);
   warning.setPadding(dp(5),dp(8),dp(5),dp(8));body.addView(warning);
   FrameLayout holder=new FrameLayout(this);holder.setId(6203);holder.setBackgroundColor(WHITE);
   root.addView(holder,new LinearLayout.LayoutParams(-1,dp(52)));
+ }
+ void updatePrivacyButton(){
+  privacyButton.setVisibility(consentInfo.getPrivacyOptionsRequirementStatus()
+   ==ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED?View.VISIBLE:View.GONE);
+ }
+ void loadTestAdsIfAllowed(){
+  if(adsRequested||!consentInfo.canRequestAds())return;
+  adsRequested=true;
+  MobileAds.initialize(this,unused->{});
+  ad=new AdView(this);
+  ad.setAdSize(AdSize.BANNER);
+  ad.setAdUnitId("ca-app-pub-3940256099942544/6300978111");
+  ((FrameLayout)findViewById(6203)).addView(ad);
+  ad.loadAd(new AdRequest.Builder().build());
  }
  void adjust(int n){offset=Math.max(-40,Math.min(40,offset+n));getPreferences(0).edit().putFloat("offset",(float)offset).apply();showOffset();}
  void showOffset(){offsetText.setText(String.format(Locale.UK,"%+.0f dB",offset));}
