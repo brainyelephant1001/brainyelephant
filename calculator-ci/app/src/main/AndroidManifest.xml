@@ -4,7 +4,7 @@
         android:allowBackup="false"
         android:icon="@drawable/calculator_launcher"
         android:roundIcon="@drawable/calculator_launcher"
-        android:label="Brainy Elephant Scientific Calculator"
+        android:label="Calculator"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false">
         <activity android:name=".MainActivity" android:exported="true">
