@@ -62,14 +62,27 @@ public class MainActivity extends Activity {
   {requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},60);return;}begin();}
  @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] grant){super.onRequestPermissionsResult(code,permissions,grant);
   if(code==60){if(grant.length>0&&grant[0]==PackageManager.PERMISSION_GRANTED)begin();else condition.setText("MICROPHONE PERMISSION REQUIRED");}}
- void begin(){if(running.get())return;int size=AudioRecord.getMinBufferSize(16000,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT);
-  if(size<=0){condition.setText("MICROPHONE UNAVAILABLE");return;}
-  try{audio=new AudioRecord(MediaRecorder.AudioSource.MIC,16000,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT,Math.max(size,4096));
-   if(audio.getState()!=AudioRecord.STATE_INITIALIZED)throw new IllegalStateException("Mic");
-   audio.startRecording();running.set(true);start.setText("PAUSE");condition.setText("MEASURING");
-   AudioRecord capture=audio;worker=new Thread(()->measure(capture),"SoundMeterAudio");worker.start();
-  }catch(Exception ex){running.set(false);condition.setText("MICROPHONE UNAVAILABLE");
-   if(audio!=null){try{audio.release();}catch(Exception ignored){}audio=null;}}
+ void begin(){
+  if(running.get())return;
+  // 44.1 kHz is the Android-guaranteed AudioRecord sampling rate.
+  // Allow fallback for devices whose microphone path prefers another rate.
+  for(int rate:new int[]{44100,48000,16000}){
+   int size=AudioRecord.getMinBufferSize(rate,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT);
+   if(size<=0)continue;
+   AudioRecord candidate=null;
+   try{
+    candidate=new AudioRecord(MediaRecorder.AudioSource.MIC,rate,
+      AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT,Math.max(size,4096));
+    if(candidate.getState()!=AudioRecord.STATE_INITIALIZED)throw new IllegalStateException("Microphone not initialized");
+    candidate.startRecording();
+    audio=candidate;running.set(true);start.setText("PAUSE");condition.setText("MEASURING");
+    AudioRecord capture=candidate;worker=new Thread(()->measure(capture),"SoundMeterAudio");worker.start();
+    return;
+   }catch(Exception ex){
+    if(candidate!=null){try{candidate.release();}catch(Exception ignored){}}
+   }
+  }
+  running.set(false);audio=null;start.setText("START");condition.setText("MICROPHONE UNAVAILABLE");
  }
  void measure(AudioRecord capture){short[] buf=new short[2048];long last=0;
   while(running.get()){int n=capture.read(buf,0,buf.length);if(n<0)break;if(n==0)continue;
