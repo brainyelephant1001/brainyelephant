@@ -1,5 +1,14 @@
 package com.brainyelephant.decibelmeter;
 import android.Manifest;
+import android.content.Intent;
+import android.net.Uri;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.TimeZone;
 import android.app.Activity;
 import android.content.pm.PackageManager;
 import android.graphics.*;
@@ -17,6 +26,8 @@ public class MainActivity extends Activity {
  static final int WHITE=0xfffafafa,BLACK=0xff101010,GREEN=0xff16d34e,AMBER=0xffffc329,RED=0xfff23434;
  final Handler ui=new Handler(Looper.getMainLooper()); final AtomicBoolean running=new AtomicBoolean(false);
  volatile AudioRecord audio; Thread worker; TextView number,condition,summary,offsetText; Button start;
+ static final int EXPORT_FILE_REQUEST=2405;
+ final ArrayList<String> measurementRows=new ArrayList<>();
  Gauge gauge; Plot plot; AdView ad; Button privacyButton; ConsentInformation consentInfo; boolean adsRequested=false; double offset=0,min=999,max=0,sum=0;long count=0;
  int dp(float n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}
  TextView text(String s,int size){TextView v=new TextView(this);v.setText(s);v.setTextColor(WHITE);v.setTextSize(size);v.setGravity(Gravity.CENTER);return v;}
@@ -50,6 +61,8 @@ public class MainActivity extends Activity {
   plot=new Plot();body.addView(plot,new LinearLayout.LayoutParams(-1,dp(165)));
   LinearLayout row=new LinearLayout(this);start=button("START");Button reset=button("RESET");
   row.addView(start,new LinearLayout.LayoutParams(0,dp(56),1));row.addView(reset,new LinearLayout.LayoutParams(0,dp(56),1));body.addView(row);
+  Button export=button("EXPORT RESULT (CSV)");body.addView(export,new LinearLayout.LayoutParams(-1,dp(54)));
+  export.setOnClickListener(v->exportResult());
   start.setOnClickListener(v->{if(running.get())stop();else requestMic();});reset.setOnClickListener(v->reset());
   TextView label=text("MICROPHONE CALIBRATION",14);label.setTypeface(Typeface.SERIF,Typeface.BOLD);body.addView(label);
   LinearLayout cal=new LinearLayout(this);Button minus=button("−"),plus=button("+");
@@ -81,7 +94,7 @@ public class MainActivity extends Activity {
  }
  void adjust(int n){offset=Math.max(-40,Math.min(40,offset+n));getPreferences(0).edit().putFloat("offset",(float)offset).apply();showOffset();}
  void showOffset(){offsetText.setText(String.format(Locale.UK,"%+.0f dB",offset));}
- void reset(){min=999;max=0;sum=0;count=0;plot.reset();summary.setText("MIN --.-       AVG --.-       MAX --.-");
+ void reset(){min=999;max=0;sum=0;count=0;measurementRows.clear();plot.reset();summary.setText("MIN --.-       AVG --.-       MAX --.-");
   if(!running.get()){number.setText("--.- dB");number.setTextColor(WHITE);gauge.level=-1;gauge.invalidate();
     condition.setText("TAP START TO MEASURE");condition.setTextColor(WHITE);
   }}
@@ -145,6 +158,31 @@ public class MainActivity extends Activity {
   min=Math.min(min,db);max=Math.max(max,db);sum+=db;count++;
   summary.setText(String.format(Locale.UK,"MIN %.1f     AVG %.1f     MAX %.1f",min,sum/count,max));
   gauge.level=(float)db;gauge.invalidate();plot.add((float)db);
+  measurementRows.add(String.format(Locale.UK,"%d,%.1f",System.currentTimeMillis(),db));
+ }
+ void exportResult(){
+  if(measurementRows.isEmpty()){Toast.makeText(this,"Start measuring before exporting",Toast.LENGTH_SHORT).show();return;}
+  Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT);
+  intent.addCategory(Intent.CATEGORY_OPENABLE);
+  intent.setType("text/csv");
+  intent.putExtra(Intent.EXTRA_TITLE,"Brainy-Elephant-Sound-Meter-"+new SimpleDateFormat("yyyyMMdd-HHmm",Locale.UK).format(new Date())+".csv");
+  try{startActivityForResult(intent,EXPORT_FILE_REQUEST);}
+  catch(Exception e){Toast.makeText(this,"No file-saving app available",Toast.LENGTH_LONG).show();}
+ }
+ @Override protected void onActivityResult(int requestCode,int resultCode,Intent data){
+  super.onActivityResult(requestCode,resultCode,data);
+  if(requestCode!=EXPORT_FILE_REQUEST||resultCode!=RESULT_OK||data==null||data.getData()==null)return;
+  Uri uri=data.getData();
+  try(OutputStream output=getContentResolver().openOutputStream(uri);
+      OutputStreamWriter writer=new OutputStreamWriter(output,StandardCharsets.UTF_8)){
+   writer.write("Brainy Elephant Sound Meter - estimated values, not calibrated dB SPL\\n");
+   writer.write(String.format(Locale.UK,"Minimum,%.1f,Average,%.1f,Maximum,%.1f,Offset,%.0f\\n",min,sum/count,max,offset));
+   writer.write("Timestamp (Unix ms),Estimated dB\\n");
+   // Snapshot the result on the UI thread, preventing concurrent modification during export.
+   for(String row:new ArrayList<>(measurementRows)){writer.write(row);writer.write("\\n");}
+   writer.flush();
+   Toast.makeText(this,"Result saved",Toast.LENGTH_LONG).show();
+  }catch(Exception e){Toast.makeText(this,"Couldn't save result",Toast.LENGTH_LONG).show();}
  }
  void stop(){
   boolean wasRunning=running.getAndSet(false);
@@ -214,15 +252,32 @@ public class MainActivity extends Activity {
    }
   }
  }
- class Plot extends View {Paint p=new Paint(3);float[] values=new float[100];int at=0,used=0;Plot(){super(MainActivity.this);setBackgroundColor(0xff262626);}
+ class Plot extends View {
+  Paint p=new Paint(3);float[] values=new float[100];int at=0,used=0;
+  Plot(){super(MainActivity.this);setBackgroundColor(0xff262626);}
   void add(float v){values[at]=v;at=(at+1)%100;used=Math.min(used+1,100);invalidate();}
   void reset(){Arrays.fill(values,0);at=used=0;invalidate();}
-  protected void onDraw(Canvas c){int w=getWidth(),h=getHeight();p.setColor(0xff595959);p.setStrokeWidth(dp(1));
-   for(int j=1;j<=3;j++)c.drawLine(0,h*j/4f,w,h*j/4f,p);
-   p.setColor(WHITE);p.setStrokeWidth(dp(2));
-   for(int j=1;j<used;j++){float v1=values[(at-used+j-1+100)%100],v2=values[(at-used+j+100)%100];
-    c.drawLine((j-1)*w/99f,h-v1*h/120f,j*w/99f,h-v2*h/120f,p);}
-   p.setTextSize(dp(11));p.setColor(WHITE);c.drawText("LIVE SOUND LEVEL · LAST 100 SAMPLES",dp(8),dp(14),p);
+  @Override protected void onDraw(Canvas c){
+   super.onDraw(c);
+   float w=getWidth(),h=getHeight(),left=dp(37),right=w-dp(8),top=dp(26),bottom=h-dp(14);
+   float plotW=Math.max(1,right-left),plotH=Math.max(1,bottom-top);
+   p.setTextAlign(Paint.Align.RIGHT);p.setTypeface(Typeface.DEFAULT);p.setTextSize(dp(10));
+   for(int db=0;db<=120;db+=30){
+    float y=bottom-db/120f*plotH;
+    p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1));p.setColor(0xff595959);
+    c.drawLine(left,y,right,y,p);
+    p.setStyle(Paint.Style.FILL);p.setColor(WHITE);
+    c.drawText(Integer.toString(db),left-dp(5),y+dp(4),p);
+   }
+   p.setTextAlign(Paint.Align.LEFT);p.setColor(WHITE);p.setTextSize(dp(11));
+   c.drawText("LIVE SOUND LEVEL (dB ESTIMATE)",left,dp(15),p);
+   p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(2));p.setColor(WHITE);
+   for(int j=1;j<used;j++){
+    float v1=values[(at-used+j-1+100)%100],v2=values[(at-used+j+100)%100];
+    c.drawLine(left+(j-1)*plotW/99f,bottom-Math.max(0,Math.min(120,v1))/120f*plotH,
+       left+j*plotW/99f,bottom-Math.max(0,Math.min(120,v2))/120f*plotH,p);
+   }
+   p.setStyle(Paint.Style.FILL);
   }
  }
 }

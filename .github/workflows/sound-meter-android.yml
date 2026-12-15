@@ -35,7 +35,7 @@ jobs:
           APK=sound-meter-ci/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee /tmp/sound-meter-badging.txt
-          grep -F "package: name='com.brainyelephant.decibelmeter' versionCode='5' versionName='1.0.3-rc4'" /tmp/sound-meter-badging.txt
+          grep -F "package: name='com.brainyelephant.decibelmeter' versionCode='6' versionName='1.0.4-rc5'" /tmp/sound-meter-badging.txt
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
       - name: Archive build for internal verification
         uses: actions/upload-artifact@v4
