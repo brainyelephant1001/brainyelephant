@@ -17,14 +17,14 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(Color.rgb(1, 33, 105));
-        getWindow().setNavigationBarColor(Color.rgb(1, 33, 105));
-        getWindow().getDecorView().setBackgroundColor(Color.rgb(1, 33, 105));
+        getWindow().setStatusBarColor(Color.BLACK);
+        getWindow().setNavigationBarColor(Color.BLACK);
+        getWindow().getDecorView().setBackgroundColor(Color.BLACK);
 
         final FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.rgb(1, 33, 105));
+        root.setBackgroundColor(Color.BLACK);
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.rgb(7, 27, 53));
+        webView.setBackgroundColor(Color.BLACK);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
