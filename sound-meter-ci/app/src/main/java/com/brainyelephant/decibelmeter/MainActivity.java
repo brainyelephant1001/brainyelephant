@@ -42,7 +42,7 @@ public class MainActivity extends Activity {
   TextView brand=text("BRAINY ELEPHANT\nSOUND METER",23);brand.setTypeface(Typeface.SERIF,Typeface.BOLD);
   head.addView(brand,new LinearLayout.LayoutParams(0,dp(68),1));body.addView(head);
   TextView subtitle=text("LIVE SOUND LEVEL · ESTIMATE",12);body.addView(subtitle);
-  gauge=new Gauge();body.addView(gauge,new LinearLayout.LayoutParams(-1,dp(170)));
+  gauge=new Gauge();body.addView(gauge,new LinearLayout.LayoutParams(-1,dp(235)));
   number=text("--.- dB",56);number.setTypeface(Typeface.SERIF,Typeface.BOLD);body.addView(number);
   condition=text("TAP START TO MEASURE",14);condition.setTypeface(Typeface.SERIF,Typeface.BOLD);body.addView(condition);
   summary=text("MIN --.-       AVG --.-       MAX --.-",13);summary.setTypeface(Typeface.SERIF,Typeface.BOLD);
@@ -161,16 +161,57 @@ public class MainActivity extends Activity {
    p.setColor(WHITE);c.drawCircle(x,y,r,p);p.setColor(BLACK);p.setTypeface(Typeface.create(Typeface.SERIF,Typeface.BOLD));
    p.setTextAlign(Paint.Align.CENTER);p.setTextSize(r*1.18f);c.drawText("Be",x,y-(p.ascent()+p.descent())/2,p);}
  }
- class Gauge extends View {Paint p=new Paint(3);RectF arc=new RectF();float level=-1;Gauge(){super(MainActivity.this);}
-  protected void onDraw(Canvas c){float w=getWidth(),h=getHeight(),x=w/2,y=h*.94f,r=Math.min(w*.42f,h*.84f);
-   arc.set(x-r,y-r,x+r,y+r);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(16));p.setStrokeCap(Paint.Cap.BUTT);
-   p.setColor(GREEN);c.drawArc(arc,180,75,false,p);p.setColor(AMBER);c.drawArc(arc,255,45,false,p);p.setColor(RED);c.drawArc(arc,300,60,false,p);
-   p.setStyle(Paint.Style.FILL);p.setColor(WHITE);p.setTextAlign(Paint.Align.CENTER);p.setTextSize(dp(12));p.setTypeface(Typeface.DEFAULT_BOLD);
-   c.drawText("0",x-r-dp(10),y,p);c.drawText("50",x-r*.68f,y-r*.76f,p);
-   c.drawText("80",x+r*.50f,y-r*.88f,p);c.drawText("120",x+r+dp(18),y,p);
-   if(level>=0){double a=Math.toRadians(180+Math.min(120,Math.max(0,level))*1.5);
-    p.setColor(WHITE);p.setStrokeWidth(dp(3));c.drawLine(x,y,x+(r-dp(15))*(float)Math.cos(a),y+(r-dp(15))*(float)Math.sin(a),p);
-    p.setColor(color(level));c.drawCircle(x,y,dp(5),p);}
+ class Gauge extends View {
+  final Paint p=new Paint(3);
+  float level=-1;
+  Gauge(){super(MainActivity.this);setContentDescription("Estimated sound-level dial with numbered decibel marks and example sounds");}
+  @Override protected void onDraw(Canvas c){
+   super.onDraw(c);
+   float w=getWidth(),h=getHeight(),dialW=w*.66f;
+   float x=dialW*.50f,y=h*.84f,r=Math.min(dialW*.43f,h*.67f);
+   float stroke=dp(12);
+   RectF arc=new RectF(x-r,y-r,x+r,y+r);
+   p.setStyle(Paint.Style.STROKE);p.setStrokeCap(Paint.Cap.BUTT);p.setStrokeWidth(stroke);
+   p.setColor(GREEN);c.drawArc(arc,180,75,false,p);
+   p.setColor(AMBER);c.drawArc(arc,255,45,false,p);
+   p.setColor(RED);c.drawArc(arc,300,60,false,p);
+   // Clock-style graduation: small marks every 5 dB, long marks and numerals every 20 dB.
+   p.setTypeface(Typeface.DEFAULT_BOLD);p.setTextAlign(Paint.Align.CENTER);
+   for(int db=0;db<=120;db+=5){
+    double a=Math.toRadians(180+db*1.5);
+    float ca=(float)Math.cos(a),sa=(float)Math.sin(a);
+    boolean major=db%20==0;
+    float tickIn=r+stroke*.60f,tickOut=tickIn+dp(major?11:6);
+    p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(major?2:1));p.setColor(WHITE);
+    c.drawLine(x+tickIn*ca,y+tickIn*sa,x+tickOut*ca,y+tickOut*sa,p);
+    if(major){
+     float labelR=tickOut+dp(12);
+     p.setStyle(Paint.Style.FILL);p.setTextSize(dp(10));
+     c.drawText(Integer.toString(db),x+labelR*ca,y+labelR*sa+dp(4),p);
+    }
+   }
+   p.setStyle(Paint.Style.FILL);p.setColor(WHITE);p.setTextSize(dp(10));
+   c.drawText("dB (approx.)",x,y-dp(10),p);
+   if(level>=0){
+    double a=Math.toRadians(180+Math.min(120,Math.max(0,level))*1.5);
+    p.setStrokeWidth(dp(3));p.setStrokeCap(Paint.Cap.ROUND);p.setColor(WHITE);
+    c.drawLine(x,y,x+(r-dp(14))*(float)Math.cos(a),y+(r-dp(14))*(float)Math.sin(a),p);
+    p.setStyle(Paint.Style.FILL);p.setColor(color(level));c.drawCircle(x,y,dp(5),p);
+   }
+   // Indicative comparisons, not calibrated reference measurements.
+   float tx=w*.71f;
+   p.setStyle(Paint.Style.FILL);p.setTextAlign(Paint.Align.LEFT);
+   p.setColor(WHITE);p.setTypeface(Typeface.DEFAULT_BOLD);p.setTextSize(dp(11));
+   c.drawText("EXAMPLES",tx,dp(22),p);
+   String[] names={"Library","Conversation","Vacuum","Traffic","Aeroplane"};
+   String[] nums={"40 dB","60 dB","70 dB","85 dB","110 dB"};
+   for(int i=0;i<names.length;i++){
+    float top=dp(44+i*37);
+    p.setColor(0xffededed);p.setTextSize(dp(11));
+    c.drawText(names[i],tx,top,p);
+    p.setColor(0xffababab);p.setTextSize(dp(10));
+    c.drawText("~"+nums[i],tx,top+dp(14),p);
+   }
   }
  }
  class Plot extends View {Paint p=new Paint(3);float[] values=new float[100];int at=0,used=0;Plot(){super(MainActivity.this);setBackgroundColor(0xff262626);}
