@@ -17,7 +17,7 @@ public class MainActivity extends Activity {
  static final int WHITE=0xfffafafa,BLACK=0xff101010,GREEN=0xff16d34e,AMBER=0xffffc329,RED=0xfff23434;
  final Handler ui=new Handler(Looper.getMainLooper()); final AtomicBoolean running=new AtomicBoolean(false);
  AudioRecord audio; Thread worker; TextView number,condition,summary,offsetText; Button start;
- Gauge gauge; Plot plot; AdView ad; Button privacyButton; ConsentInformation consentInfo; boolean adsRequested=false; double offset=0,min=999,max=0,sum=0;long count=0; boolean visible=false;
+ Gauge gauge; Plot plot; AdView ad; Button privacyButton; ConsentInformation consentInfo; boolean adsRequested=false; double offset=0,min=999,max=0,sum=0;long count=0;
  int dp(float n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}
  TextView text(String s,int size){TextView v=new TextView(this);v.setText(s);v.setTextColor(WHITE);v.setTextSize(size);v.setGravity(Gravity.CENTER);return v;}
  LinearLayout vertical(){LinearLayout v=new LinearLayout(this);v.setOrientation(1);return v;}
@@ -41,7 +41,7 @@ public class MainActivity extends Activity {
   head.addView(new Brand(),new LinearLayout.LayoutParams(dp(66),dp(66)));
   TextView brand=text("BRAINY ELEPHANT\nSOUND METER",23);brand.setTypeface(Typeface.SERIF,Typeface.BOLD);
   head.addView(brand,new LinearLayout.LayoutParams(0,dp(68),1));body.addView(head);
-  TextView subtitle=text("ESTIMATED SOUND LEVEL",12);body.addView(subtitle);
+  TextView subtitle=text("LIVE SOUND LEVEL · ESTIMATE",12);body.addView(subtitle);
   gauge=new Gauge();body.addView(gauge,new LinearLayout.LayoutParams(-1,dp(170)));
   number=text("--.- dB",56);number.setTypeface(Typeface.SERIF,Typeface.BOLD);body.addView(number);
   condition=text("TAP START TO MEASURE",14);condition.setTypeface(Typeface.SERIF,Typeface.BOLD);body.addView(condition);
@@ -60,7 +60,7 @@ public class MainActivity extends Activity {
   privacyButton.setOnClickListener(v->UserMessagingPlatform.showPrivacyOptionsForm(this,error->{
    updatePrivacyButton();loadTestAdsIfAllowed();
   }));
-  TextView warning=text("Approximate microphone estimate, not a certified sound-pressure meter. No audio is saved or uploaded.",12);
+  TextView warning=text("Indicative dB estimate only. A phone microphone is not a calibrated sound-level instrument. Colours are illustrative, not safety limits. Audio is processed locally and never saved.",12);
   warning.setPadding(dp(5),dp(8),dp(5),dp(8));body.addView(warning);
   FrameLayout holder=new FrameLayout(this);holder.setId(6203);holder.setBackgroundColor(WHITE);
   root.addView(holder,new LinearLayout.LayoutParams(-1,dp(52)));
@@ -82,7 +82,9 @@ public class MainActivity extends Activity {
  void adjust(int n){offset=Math.max(-40,Math.min(40,offset+n));getPreferences(0).edit().putFloat("offset",(float)offset).apply();showOffset();}
  void showOffset(){offsetText.setText(String.format(Locale.UK,"%+.0f dB",offset));}
  void reset(){min=999;max=0;sum=0;count=0;plot.reset();summary.setText("MIN --.-       AVG --.-       MAX --.-");
-  if(!running.get()){number.setText("--.- dB");number.setTextColor(WHITE);gauge.level=-1;gauge.invalidate();}}
+  if(!running.get()){number.setText("--.- dB");number.setTextColor(WHITE);gauge.level=-1;gauge.invalidate();
+    condition.setText("TAP START TO MEASURE");condition.setTextColor(WHITE);
+  }}
  void requestMic(){if(Build.VERSION.SDK_INT>=23&&checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED)
   {requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},60);return;}begin();}
  @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] grant){super.onRequestPermissionsResult(code,permissions,grant);
@@ -143,8 +145,13 @@ public class MainActivity extends Activity {
   summary.setText(String.format(Locale.UK,"MIN %.1f     AVG %.1f     MAX %.1f",min,sum/count,max));
   gauge.level=(float)db;gauge.invalidate();plot.add((float)db);
  }
- void stop(){running.set(false);start.setText("START");condition.setText("PAUSED");AudioRecord old=audio;audio=null;
-  if(old!=null){try{old.stop();}catch(Exception ignored){}try{old.release();}catch(Exception ignored){}}}
+ void stop(){
+  boolean wasRunning=running.getAndSet(false);
+  start.setText("START");
+  if(wasRunning){condition.setText("PAUSED");condition.setTextColor(WHITE);}
+  AudioRecord old=audio;audio=null;
+  if(old!=null){try{old.stop();}catch(Exception ignored){}try{old.release();}catch(Exception ignored){}}
+ }
  @Override protected void onPause(){stop();if(ad!=null)ad.pause();super.onPause();}
  @Override protected void onResume(){super.onResume();if(ad!=null)ad.resume();}
  @Override protected void onDestroy(){stop();if(ad!=null)ad.destroy();super.onDestroy();}
