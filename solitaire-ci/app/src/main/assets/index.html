@@ -52,7 +52,7 @@ header strong{font-family:Georgia,'Times New Roman',serif;letter-spacing:.2px}
 .card .idx{position:absolute;left:3px;top:2px;font-weight:700;font-size:clamp(11px,2.7vw,16px);line-height:1;text-align:center;z-index:2;letter-spacing:-.7px}
 .card .idx .corner-suit{display:block;font-size:.88em}
 .card .idx.bottom{left:auto;top:auto;right:3px;bottom:2px;transform:rotate(180deg)}
-.card .pip{position:absolute;transform:translate(-50%,-50%);font-size:clamp(10px,3vw,20px);font-family:'Times New Roman',serif;line-height:1}
+.card .pip-field{position:absolute;inset:16% 12%;width:76%;height:68%;overflow:visible;pointer-events:none}
 .card .face-art{position:absolute;left:13%;right:13%;top:20%;bottom:20%;background-image:url('courts.jpg');background-repeat:no-repeat;background-size:300% 100%;border:1px solid #c29f59;border-radius:2px;box-shadow:inset 0 0 0 1px #fff5}
 .card .face-art.jack{background-position:0% 50%}
 .card .face-art.queen{background-position:50% 50%}
@@ -71,7 +71,7 @@ background-image:repeating-radial-gradient(circle at 50% 50%,transparent 0px,tra
 .ad-slot{background:#10341f;color:#ac9d76;border-color:#786a46}
 @media(orientation:landscape){
 .card .idx{font-size:clamp(10px,1.65vw,14px)}
-.card .pip{font-size:clamp(11px,2.3vw,18px)}
+
 .card .ace-centre{font-size:clamp(21px,4.5vw,42px)}
 .card .face-art{top:16%;bottom:16%}
 .card.back .mark{font-size:clamp(12px,2.2vw,19px)}
@@ -86,16 +86,17 @@ background-image:repeating-radial-gradient(circle at 50% 50%,transparent 0px,tra
 const {Game,rank,otherColor}=window.BrainySolitaire,suits=['♠','♥','♣','♦'],game=new Game(),SAVE_KEY='brainy-solitaire-save-v1';
 try{const saved=localStorage.getItem(SAVE_KEY);if(saved)game.restore(saved)}catch(e){}
 let selected=null;const byId=id=>document.getElementById(id);
+// Standard mirrored French-suited playing-card pip arrangements.
 const pipPositions={
-  2:[[50,26],[50,74]],
-  3:[[50,22],[50,50],[50,78]],
-  4:[[29,25],[71,25],[29,75],[71,75]],
-  5:[[29,25],[71,25],[50,50],[29,75],[71,75]],
-  6:[[29,22],[71,22],[29,50],[71,50],[29,78],[71,78]],
-  7:[[29,22],[71,22],[50,34],[29,50],[71,50],[29,78],[71,78]],
-  8:[[29,22],[71,22],[50,35],[29,50],[71,50],[50,65],[29,78],[71,78]],
-  9:[[29,19],[71,19],[29,39],[71,39],[50,50],[29,61],[71,61],[29,81],[71,81]],
-  10:[[29,19],[71,19],[50,28],[29,39],[71,39],[29,61],[71,61],[50,72],[29,81],[71,81]]
+  2:[[50,28],[50,112]],
+  3:[[50,25],[50,70],[50,115]],
+  4:[[28,28],[72,28],[28,112],[72,112]],
+  5:[[28,28],[72,28],[50,70],[28,112],[72,112]],
+  6:[[28,27],[72,27],[28,70],[72,70],[28,113],[72,113]],
+  7:[[28,27],[72,27],[50,47],[28,70],[72,70],[28,113],[72,113]],
+  8:[[28,27],[72,27],[50,47],[28,70],[72,70],[50,93],[28,113],[72,113]],
+  9:[[28,25],[72,25],[28,55],[72,55],[50,70],[28,85],[72,85],[28,115],[72,115]],
+  10:[[28,25],[72,25],[50,40],[28,55],[72,55],[28,85],[72,85],[50,100],[28,115],[72,115]]
 };
 function card(c,chosen=false){
  const el=document.createElement('div');
@@ -117,10 +118,22 @@ function card(c,chosen=false){
    face.className='face-art '+({11:'jack',12:'queen',13:'king'}[c.v]);
    el.append(face);
  }else{
+   const ns='http://www.w3.org/2000/svg';
+   const svg=document.createElementNS(ns,'svg');
+   svg.setAttribute('class','pip-field');svg.setAttribute('viewBox','0 0 100 140');
+   svg.setAttribute('aria-hidden','true');
    for(const [x,y] of pipPositions[c.v]){
-     const pip=document.createElement('span');pip.className='pip';pip.style.left=x+'%';pip.style.top=y+'%';pip.textContent=suits[c.s];
-     el.append(pip);
+     const pip=document.createElementNS(ns,'text');
+     pip.setAttribute('x',String(x));pip.setAttribute('y',String(y));
+     pip.setAttribute('text-anchor','middle');pip.setAttribute('dominant-baseline','central');
+     pip.setAttribute('font-size','28');
+     pip.setAttribute('font-family','DejaVu Sans,serif');
+     pip.setAttribute('fill','currentColor');
+     // A real playing card reverses pips in its lower half.
+     if(y>70)pip.setAttribute('transform','rotate(180 '+x+' '+y+')');
+     pip.textContent=suits[c.s];svg.append(pip);
    }
+   el.append(svg);
  }
  return el;
 }
