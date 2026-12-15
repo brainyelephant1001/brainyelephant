@@ -2,8 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
         android:allowBackup="false"
-        android:icon="@drawable/brand_icon"
-        android:roundIcon="@drawable/brand_icon"
+        android:icon="@drawable/calculator_launcher"
+        android:roundIcon="@drawable/calculator_launcher"
         android:label="Brainy Elephant Scientific Calculator"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false">
