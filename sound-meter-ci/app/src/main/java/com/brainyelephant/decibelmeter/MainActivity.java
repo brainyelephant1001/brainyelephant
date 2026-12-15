@@ -109,11 +109,30 @@ public class MainActivity extends Activity {
   }
   running.set(false);audio=null;start.setText("START");condition.setText("MICROPHONE UNAVAILABLE");
  }
- void measure(AudioRecord capture){short[] buf=new short[2048];long last=0;
-  while(running.get()){int n=capture.read(buf,0,buf.length);if(n<0)break;if(n==0)continue;
-   double power=0;for(int j=0;j<n;j++){double x=buf[j]/32768.0;power+=x*x;}
-   double rms=Math.sqrt(power/n);double dB=Math.max(0,Math.min(120,20*Math.log10(Math.max(rms,1e-5))+90+offset));
-   long now=System.currentTimeMillis();if(now-last<200)continue;last=now;ui.post(()->reading(dB));
+ void measure(AudioRecord capture){
+  short[] buf=new short[2048];long last=System.currentTimeMillis();
+  double accumulatedPower=0;long accumulatedSamples=0;
+  while(running.get()){
+   int n;
+   try{n=capture.read(buf,0,buf.length);}catch(Exception ex){n=-1;}
+   if(n<0){
+    // Only show an error if recording was not deliberately paused.
+    if(running.compareAndSet(true,false))ui.post(()->{
+     start.setText("START");condition.setText("MICROPHONE INTERRUPTED");
+     if(audio==capture){audio=null;try{capture.release();}catch(Exception ignored){}}
+    });
+    break;
+   }
+   if(n==0)continue;
+   for(int j=0;j<n;j++){double x=buf[j]/32768.0;accumulatedPower+=x*x;}
+   accumulatedSamples+=n;
+   long now=System.currentTimeMillis();
+   if(now-last<200)continue;
+   double rms=Math.sqrt(accumulatedPower/Math.max(1,accumulatedSamples));
+   accumulatedPower=0;accumulatedSamples=0;last=now;
+   // This offset is an illustrative dB estimate, not calibrated dB SPL.
+   double dB=Math.max(0,Math.min(120,20*Math.log10(Math.max(rms,1e-5))+90+offset));
+   ui.post(()->reading(dB));
   }
  }
  int color(double db){return db<50?GREEN:db<80?AMBER:RED;}
