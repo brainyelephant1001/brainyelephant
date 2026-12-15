@@ -1,0 +1,122 @@
+package com.brainyelephant.decibelmeter;
+import android.Manifest;
+import android.app.Activity;
+import android.content.pm.PackageManager;
+import android.graphics.*;
+import android.media.*;
+import android.os.*;
+import android.view.*;
+import android.widget.*;
+import com.google.android.gms.ads.*;
+import java.util.Locale;
+import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+public class MainActivity extends Activity {
+ static final int WHITE=0xfffafafa,BLACK=0xff101010,GREEN=0xff16d34e,AMBER=0xffffc329,RED=0xfff23434;
+ final Handler ui=new Handler(Looper.getMainLooper()); final AtomicBoolean running=new AtomicBoolean(false);
+ AudioRecord audio; Thread worker; TextView number,condition,summary,offsetText; Button start;
+ Gauge gauge; Plot plot; AdView ad; double offset=0,min=999,max=0,sum=0;long count=0; boolean visible=false;
+ int dp(float n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}
+ TextView text(String s,int size){TextView v=new TextView(this);v.setText(s);v.setTextColor(WHITE);v.setTextSize(size);v.setGravity(Gravity.CENTER);return v;}
+ LinearLayout vertical(){LinearLayout v=new LinearLayout(this);v.setOrientation(1);return v;}
+ Button button(String s){Button b=new Button(this);b.setText(s);b.setTextColor(BLACK);b.setTypeface(Typeface.SERIF,Typeface.BOLD);b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(WHITE));return b;}
+ @Override public void onCreate(Bundle b){super.onCreate(b);offset=getPreferences(0).getFloat("offset",0);construct();
+  MobileAds.initialize(this,unused->{});ad=new AdView(this);ad.setAdSize(AdSize.BANNER);
+  ad.setAdUnitId("ca-app-pub-3940256099942544/6300978111");
+  ((FrameLayout)findViewById(6203)).addView(ad);ad.loadAd(new AdRequest.Builder().build());
+ }
+ void construct(){
+  LinearLayout root=vertical();root.setBackgroundColor(BLACK);setContentView(root);
+  ScrollView sc=new ScrollView(this);sc.setFillViewport(true);root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));
+  LinearLayout body=vertical();body.setPadding(dp(14),dp(10),dp(14),dp(10));sc.addView(body);
+  LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);
+  head.addView(new Brand(),new LinearLayout.LayoutParams(dp(66),dp(66)));
+  TextView brand=text("BRAINY ELEPHANT\nSOUND METER",23);brand.setTypeface(Typeface.SERIF,Typeface.BOLD);
+  head.addView(brand,new LinearLayout.LayoutParams(0,dp(68),1));body.addView(head);
+  TextView subtitle=text("ESTIMATED SOUND LEVEL",12);body.addView(subtitle);
+  gauge=new Gauge();body.addView(gauge,new LinearLayout.LayoutParams(-1,dp(170)));
+  number=text("--.- dB",56);number.setTypeface(Typeface.SERIF,Typeface.BOLD);body.addView(number);
+  condition=text("TAP START TO MEASURE",14);condition.setTypeface(Typeface.SERIF,Typeface.BOLD);body.addView(condition);
+  summary=text("MIN --.-       AVG --.-       MAX --.-",13);summary.setTypeface(Typeface.SERIF,Typeface.BOLD);
+  body.addView(summary,new LinearLayout.LayoutParams(-1,dp(55)));
+  plot=new Plot();body.addView(plot,new LinearLayout.LayoutParams(-1,dp(165)));
+  LinearLayout row=new LinearLayout(this);start=button("START");Button reset=button("RESET");
+  row.addView(start,new LinearLayout.LayoutParams(0,dp(56),1));row.addView(reset,new LinearLayout.LayoutParams(0,dp(56),1));body.addView(row);
+  start.setOnClickListener(v->{if(running.get())stop();else requestMic();});reset.setOnClickListener(v->reset());
+  TextView label=text("MICROPHONE CALIBRATION",14);label.setTypeface(Typeface.SERIF,Typeface.BOLD);body.addView(label);
+  LinearLayout cal=new LinearLayout(this);Button minus=button("−"),plus=button("+");
+  offsetText=text("",17);cal.addView(minus,new LinearLayout.LayoutParams(dp(56),dp(50)));
+  cal.addView(offsetText,new LinearLayout.LayoutParams(0,dp(50),1));cal.addView(plus,new LinearLayout.LayoutParams(dp(56),dp(50)));
+  body.addView(cal);showOffset();minus.setOnClickListener(v->adjust(-1));plus.setOnClickListener(v->adjust(1));
+  TextView warning=text("Approximate microphone estimate, not a certified sound-pressure meter. No audio is saved or uploaded.",12);
+  warning.setPadding(dp(5),dp(8),dp(5),dp(8));body.addView(warning);
+  FrameLayout holder=new FrameLayout(this);holder.setId(6203);holder.setBackgroundColor(WHITE);
+  root.addView(holder,new LinearLayout.LayoutParams(-1,dp(52)));
+ }
+ void adjust(int n){offset=Math.max(-40,Math.min(40,offset+n));getPreferences(0).edit().putFloat("offset",(float)offset).apply();showOffset();}
+ void showOffset(){offsetText.setText(String.format(Locale.UK,"%+.0f dB",offset));}
+ void reset(){min=999;max=0;sum=0;count=0;plot.reset();summary.setText("MIN --.-       AVG --.-       MAX --.-");
+  if(!running.get()){number.setText("--.- dB");number.setTextColor(WHITE);gauge.level=-1;gauge.invalidate();}}
+ void requestMic(){if(Build.VERSION.SDK_INT>=23&&checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED)
+  {requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},60);return;}begin();}
+ @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] grant){super.onRequestPermissionsResult(code,permissions,grant);
+  if(code==60){if(grant.length>0&&grant[0]==PackageManager.PERMISSION_GRANTED)begin();else condition.setText("MICROPHONE PERMISSION REQUIRED");}}
+ void begin(){if(running.get())return;int size=AudioRecord.getMinBufferSize(16000,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT);
+  if(size<=0){condition.setText("MICROPHONE UNAVAILABLE");return;}
+  try{audio=new AudioRecord(MediaRecorder.AudioSource.MIC,16000,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT,Math.max(size,4096));
+   if(audio.getState()!=AudioRecord.STATE_INITIALIZED)throw new IllegalStateException("Mic");
+   audio.startRecording();running.set(true);start.setText("PAUSE");condition.setText("MEASURING");
+   AudioRecord capture=audio;worker=new Thread(()->measure(capture),"SoundMeterAudio");worker.start();
+  }catch(Exception ex){running.set(false);condition.setText("MICROPHONE UNAVAILABLE");
+   if(audio!=null){try{audio.release();}catch(Exception ignored){}audio=null;}}
+ }
+ void measure(AudioRecord capture){short[] buf=new short[2048];long last=0;
+  while(running.get()){int n=capture.read(buf,0,buf.length);if(n<0)break;if(n==0)continue;
+   double power=0;for(int j=0;j<n;j++){double x=buf[j]/32768.0;power+=x*x;}
+   double rms=Math.sqrt(power/n);double dB=Math.max(0,Math.min(120,20*Math.log10(Math.max(rms,1e-5))+90+offset));
+   long now=System.currentTimeMillis();if(now-last<200)continue;last=now;ui.post(()->reading(dB));
+  }
+ }
+ int color(double db){return db<50?GREEN:db<80?AMBER:RED;}
+ void reading(double db){if(!running.get())return;
+  number.setText(String.format(Locale.UK,"%.1f dB",db));number.setContentDescription(String.format(Locale.UK,"Estimated %.1f decibels",db));
+  number.setTextColor(color(db));condition.setText(db<50?"QUIET":db<80?"MODERATE":"LOUD");condition.setTextColor(color(db));
+  min=Math.min(min,db);max=Math.max(max,db);sum+=db;count++;
+  summary.setText(String.format(Locale.UK,"MIN %.1f     AVG %.1f     MAX %.1f",min,sum/count,max));
+  gauge.level=(float)db;gauge.invalidate();plot.add((float)db);
+ }
+ void stop(){running.set(false);start.setText("START");condition.setText("PAUSED");AudioRecord old=audio;audio=null;
+  if(old!=null){try{old.stop();}catch(Exception ignored){}try{old.release();}catch(Exception ignored){}}}
+ @Override protected void onPause(){stop();if(ad!=null)ad.pause();super.onPause();}
+ @Override protected void onResume(){super.onResume();if(ad!=null)ad.resume();}
+ @Override protected void onDestroy(){stop();if(ad!=null)ad.destroy();super.onDestroy();}
+ class Brand extends View {Paint p=new Paint(3);Brand(){super(MainActivity.this);setContentDescription("Brainy Elephant Be logo");}
+  protected void onDraw(Canvas c){float x=getWidth()/2f,y=getHeight()/2f,r=Math.min(x,y)*.93f;
+   p.setColor(WHITE);c.drawCircle(x,y,r,p);p.setColor(BLACK);p.setTypeface(Typeface.create(Typeface.SERIF,Typeface.BOLD));
+   p.setTextAlign(Paint.Align.CENTER);p.setTextSize(r*1.18f);c.drawText("Be",x,y-(p.ascent()+p.descent())/2,p);}
+ }
+ class Gauge extends View {Paint p=new Paint(3);RectF arc=new RectF();float level=-1;Gauge(){super(MainActivity.this);}
+  protected void onDraw(Canvas c){float w=getWidth(),h=getHeight(),x=w/2,y=h*.94f,r=Math.min(w*.42f,h*.84f);
+   arc.set(x-r,y-r,x+r,y+r);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(16));p.setStrokeCap(Paint.Cap.BUTT);
+   p.setColor(GREEN);c.drawArc(arc,180,75,false,p);p.setColor(AMBER);c.drawArc(arc,255,45,false,p);p.setColor(RED);c.drawArc(arc,300,60,false,p);
+   p.setStyle(Paint.Style.FILL);p.setColor(WHITE);p.setTextAlign(Paint.Align.CENTER);p.setTextSize(dp(12));p.setTypeface(Typeface.DEFAULT_BOLD);
+   c.drawText("0",x-r-dp(10),y,p);c.drawText("50",x-r*.68f,y-r*.76f,p);
+   c.drawText("80",x+r*.50f,y-r*.88f,p);c.drawText("120",x+r+dp(18),y,p);
+   if(level>=0){double a=Math.toRadians(180+Math.min(120,Math.max(0,level))*1.5);
+    p.setColor(WHITE);p.setStrokeWidth(dp(3));c.drawLine(x,y,x+(r-dp(15))*(float)Math.cos(a),y+(r-dp(15))*(float)Math.sin(a),p);
+    p.setColor(color(level));c.drawCircle(x,y,dp(5),p);}
+  }
+ }
+ class Plot extends View {Paint p=new Paint(3);float[] values=new float[100];int at=0,used=0;Plot(){super(MainActivity.this);setBackgroundColor(0xff262626);}
+  void add(float v){values[at]=v;at=(at+1)%100;used=Math.min(used+1,100);invalidate();}
+  void reset(){Arrays.fill(values,0);at=used=0;invalidate();}
+  protected void onDraw(Canvas c){int w=getWidth(),h=getHeight();p.setColor(0xff595959);p.setStrokeWidth(dp(1));
+   for(int j=1;j<=3;j++)c.drawLine(0,h*j/4f,w,h*j/4f,p);
+   p.setColor(WHITE);p.setStrokeWidth(dp(2));
+   for(int j=1;j<used;j++){float v1=values[(at-used+j-1+100)%100],v2=values[(at-used+j+100)%100];
+    c.drawLine((j-1)*w/99f,h-v1*h/120f,j*w/99f,h-v2*h/120f,p);}
+   p.setTextSize(dp(11));p.setColor(WHITE);c.drawText("LIVE SOUND LEVEL · LAST 100 SAMPLES",dp(8),dp(14),p);
+  }
+ }
+}
