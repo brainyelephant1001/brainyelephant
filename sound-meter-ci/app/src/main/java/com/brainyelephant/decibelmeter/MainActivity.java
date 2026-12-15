@@ -16,7 +16,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class MainActivity extends Activity {
  static final int WHITE=0xfffafafa,BLACK=0xff101010,GREEN=0xff16d34e,AMBER=0xffffc329,RED=0xfff23434;
  final Handler ui=new Handler(Looper.getMainLooper()); final AtomicBoolean running=new AtomicBoolean(false);
- AudioRecord audio; Thread worker; TextView number,condition,summary,offsetText; Button start;
+ volatile AudioRecord audio; Thread worker; TextView number,condition,summary,offsetText; Button start;
  Gauge gauge; Plot plot; AdView ad; Button privacyButton; ConsentInformation consentInfo; boolean adsRequested=false; double offset=0,min=999,max=0,sum=0;long count=0;
  int dp(float n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}
  TextView text(String s,int size){TextView v=new TextView(this);v.setText(s);v.setTextColor(WHITE);v.setTextSize(size);v.setGravity(Gravity.CENTER);return v;}
@@ -114,14 +114,15 @@ public class MainActivity extends Activity {
  void measure(AudioRecord capture){
   short[] buf=new short[2048];long last=System.currentTimeMillis();
   double accumulatedPower=0;long accumulatedSamples=0;
-  while(running.get()){
+  while(running.get() && audio==capture){
    int n;
    try{n=capture.read(buf,0,buf.length);}catch(Exception ex){n=-1;}
    if(n<0){
     // Only show an error if recording was not deliberately paused.
-    if(running.compareAndSet(true,false))ui.post(()->{
+    if(audio==capture && running.compareAndSet(true,false))ui.post(()->{
+     if(audio!=capture)return;
      start.setText("START");condition.setText("MICROPHONE INTERRUPTED");
-     if(audio==capture){audio=null;try{capture.release();}catch(Exception ignored){}}
+     audio=null;try{capture.release();}catch(Exception ignored){}
     });
     break;
    }
@@ -133,8 +134,8 @@ public class MainActivity extends Activity {
    double rms=Math.sqrt(accumulatedPower/Math.max(1,accumulatedSamples));
    accumulatedPower=0;accumulatedSamples=0;last=now;
    // This offset is an illustrative dB estimate, not calibrated dB SPL.
-   double dB=Math.max(0,Math.min(120,20*Math.log10(Math.max(rms,1e-5))+90+offset));
-   ui.post(()->reading(dB));
+   double dB=SoundMath.estimateLevel(rms,offset);
+   ui.post(()->{if(audio==capture)reading(dB);});
   }
  }
  int color(double db){return db<50?GREEN:db<80?AMBER:RED;}

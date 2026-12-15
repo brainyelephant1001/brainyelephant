@@ -22,6 +22,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
+      - name: Check sound math and display thresholds
+        run: |
+          mkdir -p /tmp/sound-meter-test
+          javac -d /tmp/sound-meter-test sound-meter-ci/app/src/main/java/com/brainyelephant/decibelmeter/SoundMath.java sound-meter-ci/tests/SoundMathTest.java
+          java -cp /tmp/sound-meter-test SoundMathTest
       - name: Build Sound Meter debug APK
         working-directory: sound-meter-ci
         run: gradle --no-daemon --stacktrace :app:assembleDebug
