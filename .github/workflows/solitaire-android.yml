@@ -33,7 +33,8 @@ jobs:
         with:
           name: Brainy-Elephant-Solitaire-debug-apk
           path: solitaire-ci/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error      - name: Build unsigned Play Android App Bundle
+          if-no-files-found: error
+      - name: Build unsigned Play Android App Bundle
         working-directory: solitaire-ci
         run: gradle --no-daemon --stacktrace :app:bundleRelease
       - name: Verify Play bundle
