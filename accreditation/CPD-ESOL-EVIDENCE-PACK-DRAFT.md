@@ -117,3 +117,12 @@ On **14 December 2026**, Lucy Peoples at Gateway Qualifications replied to Brain
 **Decision:** Prioritise CPD Accredited's existing application. Keep the regulated-qualification track distinct, and ask Gateway whether use of an existing approved centre's exam premises under a formal partnership is permissible before taking on premises costs.
 
 References: https://cpdaccredited.co.uk/become-a-provider ; https://www.gatewayqualifications.org.uk/centre-support/faqs/esol-faqs/ ; Gateway email dated 14 Dec 2026, enquiry #94428.
+
+## 10. Supporting learner documentation prepared — 16 December 2026
+
+Two new **internal drafts** have been created to address the CPD Standards' learner-information and complaints evidence areas:
+
+- [ESOL pre-enrolment information (draft)](ESOL-PRE-ENROLMENT-INFORMATION-DRAFT.md) — proposed course scope, learning expectations, access, pricing verification, completion and accreditation distinction, accessibility and privacy checkpoints.
+- [ESOL learner complaints policy (draft)](ESOL-LEARNER-COMPLAINTS-POLICY-DRAFT.md) — proposed contact, acknowledgement and review stages, assessment reviews, records and safeguards.
+
+**These are not yet adopted policies or learner-facing pages.** The named policy owner, operational targets, live payment details, accessibility provisions, and real service capabilities must be approved and tested before publication or submission as operational evidence. Do not claim that draft documentation alone satisfies the Standards.
