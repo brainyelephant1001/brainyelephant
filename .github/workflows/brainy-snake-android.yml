@@ -1,0 +1,53 @@
+name: Brainy Snake Android v1.0 Test
+on:
+  push:
+    branches: [brainy-games-development]
+    paths:
+      - 'snake-android/**'
+      - 'games/brainy-snake/**'
+      - '.github/workflows/brainy-snake-android.yml'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK 36
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
+      - name: Prepare branded game and launcher icon
+        run: |
+          mkdir -p snake-android/app/src/main/assets snake-android/app/src/main/res/drawable
+          cp games/brainy-snake/index.html snake-android/app/src/main/assets/index.html
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          from PIL import Image,ImageDraw,ImageFont
+          im=Image.new('RGB',(512,512),'#061938')
+          d=ImageDraw.Draw(im)
+          d.ellipse((54,54,458,458),fill='white',outline='#f3cb69',width=16)
+          try: font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',180)
+          except OSError: font=ImageFont.load_default()
+          d.text((256,254),'Be',fill='#111111',font=font,anchor='mm')
+          im.save('snake-android/app/src/main/res/drawable/brainy_icon.png')
+          PY
+      - name: Install Gradle 8.13
+        run: |
+          curl -fsSL https://services.gradle.org/distributions/gradle-8.13-bin.zip -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /opt
+          echo /opt/gradle-8.13/bin >> "$GITHUB_PATH"
+      - name: Build Android test APK
+        working-directory: snake-android
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
+      - name: Upload Android test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Brainy-Snake-v1.0-Android-Test-APK
+          path: snake-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
