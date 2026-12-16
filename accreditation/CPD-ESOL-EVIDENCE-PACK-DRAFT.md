@@ -126,3 +126,16 @@ Two new **internal drafts** have been created to address the CPD Standards' lear
 - [ESOL learner complaints policy (draft)](ESOL-LEARNER-COMPLAINTS-POLICY-DRAFT.md) — proposed contact, acknowledgement and review stages, assessment reviews, records and safeguards.
 
 **These are not yet adopted policies or learner-facing pages.** The named policy owner, operational targets, live payment details, accessibility provisions, and real service capabilities must be approved and tested before publication or submission as operational evidence. Do not claim that draft documentation alone satisfies the Standards.
+
+## 11. Completed working pack inventory — 16 December 2026
+
+The preparation phase is consolidated into the [submission-readiness document](CPD-SUBMISSION-READINESS-AND-QUESTIONS.md) with links and the unanswered questions for CPD Accredited. New supporting documents:
+
+- [All 1,050 activity identifiers grouped into 105 teaching blocks](ESOL-1050-ACTIVITY-COURSE-MAP.md).
+- [Assessment and moderation design, with draft writing/speaking rubrics](ESOL-ASSESSMENT-AND-QA-PROTOCOL-DRAFT.md).
+- [CPD active learning hours timing protocol](ESOL-CPD-HOURS-AUDIT-TEMPLATE.md).
+- [2026 CPD Standards evidence crosswalk and verification status](CPD-2026-STANDARDS-CROSSWALK.md).
+- [Certificate specimen — NOT FOR ISSUE](ESOL-SAMPLE-CERTIFICATE-NOT-FOR-ISSUE.md).
+- [Learner feedback, governance and material change-control template](ESOL-QA-CHANGE-AND-FEEDBACK-REGISTER-TEMPLATE.md).
+
+**Evidence limitation:** This pack comprises an inventory of implemented code, documentation drafts and proposals. It does not falsely certify an assessor's competence, real learner achievement, platform testing, verified learning-time calculations or a granted accreditation. The protected lesson bank was not exported or independently inspected; its full content and exact outcome-to-task map remain a genuine verification dependency. The director must review the proposed policies and any external correspondence before submission.
