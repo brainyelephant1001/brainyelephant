@@ -27,11 +27,20 @@ jobs:
           curl --fail --location --silent --show-error https://services.gradle.org/distributions/gradle-8.13-bin.zip -o /tmp/gradle-8.13-bin.zip
           sudo unzip -q /tmp/gradle-8.13-bin.zip -d /opt
           echo /opt/gradle-8.13/bin >> "$GITHUB_PATH"
-      - name: Restore approved Britannia launcher icon
+      - name: Prepare approved icon and 500-question bank
         run: |
-          base64 -d tgbt3-ci/app/src/main/icon-jpeg.b64 > tgbt3-ci/app/src/main/res/drawable/tgbt3_icon.jpg
-          rm tgbt3-ci/app/src/main/res/drawable/tgbt3_icon.xml
-          file tgbt3-ci/app/src/main/res/drawable/tgbt3_icon.jpg
+          base64 -d tgbt3-ci/app/src/main/britannia-icon.b64 > tgbt3-ci/app/src/main/res/drawable/tgbt3_icon.webp
+          cp tgbt3-ci/app/src/main/res/drawable/tgbt3_icon.webp tgbt3-ci/app/src/main/assets/britannia.webp
+          rm -f tgbt3-ci/app/src/main/res/drawable/tgbt3_icon.xml tgbt3-ci/app/src/main/res/drawable/tgbt3_icon.jpg
+          base64 -d tgbt3-ci/app/src/main/questions-gz.b64 | gzip -d > tgbt3-ci/app/src/main/assets/questions.js
+          python3 - <<'PY'
+          import pathlib,re
+          p=pathlib.Path('tgbt3-ci/app/src/main/assets/questions.js')
+          text=p.read_text()
+          assert text.count('"topic":') == 500, 'Expected exactly 500 questions'
+          assert pathlib.Path('tgbt3-ci/app/src/main/assets/britannia.webp').stat().st_size > 70000
+          print('Verified: 500 question records and original Britannia artwork')
+          PY
       - name: Build TGBT3 test APK
         working-directory: tgbt3-ci
         run: gradle --no-daemon --stacktrace :app:assembleDebug
