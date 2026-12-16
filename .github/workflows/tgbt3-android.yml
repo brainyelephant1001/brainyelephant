@@ -25,6 +25,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
+      - name: Restore approved Britannia launcher icon
+        run: |
+          base64 -d tgbt3-ci/app/src/main/icon-jpeg.b64 > tgbt3-ci/app/src/main/res/drawable/tgbt3_icon.jpg
+          rm tgbt3-ci/app/src/main/res/drawable/tgbt3_icon.xml
+          file tgbt3-ci/app/src/main/res/drawable/tgbt3_icon.jpg
       - name: Build TGBT3 test APK
         working-directory: tgbt3-ci
         run: gradle --no-daemon --stacktrace :app:assembleDebug
