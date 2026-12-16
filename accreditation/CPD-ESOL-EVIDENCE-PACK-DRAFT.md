@@ -107,3 +107,13 @@ On **14 December 2026**, Lucy Peoples at Gateway Qualifications replied to Brain
 - Gateway Qualifications correspondence: business mailbox, reply dated 14 December 2026, enquiry #94428
 
 **Internal status:** Evidence inventory complete, working outcomes and checklist prepared. **Not submitted**, **not approved**, **not evidence of accreditation**.
+
+## 9. Premises decision — checked 16 December 2026
+
+**CPD Accredited (application APP-00445):** Their published service covers self-paced online learning activities. A permanent physical classroom is not identified as a general requirement for an online CPD course. Confirm any course-specific requirements in the assessor's response. **Do not rent premises for this application without a specific requirement.**
+
+**Gateway Qualifications (regulated ESOL Skills for Life):** Gateway's written reply to Brainy Elephant on 14 December states that ESOL assessments are paper-based and require in-person invigilation. Their qualification guidance requires a suitable assessment room, staff, secure assessment procedures, and quality assurance. An approved-centre partnership or an occasional compliant assessment venue may reduce the need for a permanent lease, but **Gateway must approve any proposed arrangement**. Do not promise learners regulated exams until this is agreed.
+
+**Decision:** Prioritise CPD Accredited's existing application. Keep the regulated-qualification track distinct, and ask Gateway whether use of an existing approved centre's exam premises under a formal partnership is permissible before taking on premises costs.
+
+References: https://cpdaccredited.co.uk/become-a-provider ; https://www.gatewayqualifications.org.uk/centre-support/faqs/esol-faqs/ ; Gateway email dated 14 Dec 2026, enquiry #94428.
