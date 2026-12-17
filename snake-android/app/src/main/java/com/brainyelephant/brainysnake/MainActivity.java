@@ -13,9 +13,9 @@ import android.widget.FrameLayout;
 public class MainActivity extends Activity {
  private WebView game;
  @Override public void onCreate(Bundle state){super.onCreate(state);
- getWindow().setStatusBarColor(Color.rgb(5,22,49));getWindow().setNavigationBarColor(Color.rgb(5,22,49));
- FrameLayout root=new FrameLayout(this);root.setBackgroundColor(Color.rgb(5,22,49));
- game=new WebView(this);game.setBackgroundColor(Color.rgb(5,22,49));
+ getWindow().setStatusBarColor(Color.BLACK);getWindow().setNavigationBarColor(Color.BLACK);
+ FrameLayout root=new FrameLayout(this);root.setBackgroundColor(Color.BLACK);
+ game=new WebView(this);game.setBackgroundColor(Color.BLACK);
  WebSettings settings=game.getSettings();settings.setJavaScriptEnabled(true);settings.setDomStorageEnabled(true);settings.setAllowFileAccess(true);settings.setAllowContentAccess(false);settings.setAllowFileAccessFromFileURLs(false);settings.setAllowUniversalAccessFromFileURLs(false);
  game.setWebViewClient(new WebViewClient());game.setWebChromeClient(new WebChromeClient());
  root.addView(game,new FrameLayout.LayoutParams(-1,-1));
