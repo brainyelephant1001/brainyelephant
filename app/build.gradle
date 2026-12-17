@@ -2,10 +2,12 @@ plugins { id 'com.android.application' }
 android {
  namespace 'com.brainyelephant.lightyears'
  compileSdk 36
- defaultConfig { applicationId 'com.brainyelephant.lightyears'; minSdk 23; targetSdk 36; versionCode 3; versionName '1.2.0' }
+ defaultConfig { applicationId 'com.brainyelephant.lightyears'; minSdk 23; targetSdk 36; versionCode 4; versionName '1.2.1' }
  compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
 }
 dependencies {
+ // Use a supported AndroidX Fragment release instead of outdated transitive 1.1.0.
+ implementation 'androidx.fragment:fragment:1.9.2'
  implementation 'com.google.android.gms:play-services-ads:25.0.0'
  implementation 'com.google.android.ump:user-messaging-platform:3.2.0'
  implementation 'com.android.billingclient:billing:8.0.0'
