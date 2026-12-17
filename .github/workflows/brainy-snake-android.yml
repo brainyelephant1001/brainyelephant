@@ -1,4 +1,4 @@
-name: Brainy Snake Android v1.2 Test
+name: Snake Android v1.3 Test
 on:
   push:
     branches: [brainy-games-development]
@@ -26,8 +26,26 @@ jobs:
         run: |
           mkdir -p snake-android/app/src/main/assets snake-android/app/src/main/res/drawable
           cp games/brainy-snake/index.html snake-android/app/src/main/assets/index.html
-          base64 -d snake-android/app/src/main/approved-icon.webp.b64 > snake-android/app/src/main/res/drawable/brainy_icon.webp
-          test $(stat -c%s snake-android/app/src/main/res/drawable/brainy_icon.webp) -gt 2000
+          base64 -d snake-android/app/src/main/approved-icon.webp.b64 > /tmp/snake-icon-source.webp
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw, ImageEnhance
+          im=Image.open('/tmp/snake-icon-source.webp').convert('RGB').resize((512,512),Image.Resampling.LANCZOS)
+          im=ImageEnhance.Contrast(im.convert('L')).enhance(1.15).convert('RGB')
+          # Android adaptive launchers crop corner pixels: no bright outer border.
+          mask=Image.new('L',(512,512),0)
+          d=ImageDraw.Draw(mask)
+          d.rounded_rectangle((0,0,511,511),radius=92,fill=255)
+          # Remove original bright edge while preserving central Be and snake.
+          outer=Image.new('RGB',(512,512),'#080808')
+          inner=im.crop((46,46,466,466)).resize((450,450),Image.Resampling.LANCZOS)
+          outer.paste(inner,(31,31))
+          draw=ImageDraw.Draw(outer)
+          for thickness in range(31):
+              draw.rounded_rectangle((thickness,thickness,511-thickness,511-thickness),radius=max(60,95-thickness),outline=(9,9,9),width=1)
+          outer.save('snake-android/app/src/main/res/drawable/brainy_icon.png')
+          PY
+          test $(stat -c%s snake-android/app/src/main/res/drawable/brainy_icon.png) -gt 3000
 
       - name: Install Gradle 8.13
         run: |
@@ -40,6 +58,6 @@ jobs:
       - name: Upload Android test APK
         uses: actions/upload-artifact@v4
         with:
-          name: Brainy-Snake-v1.2-Android-Test-APK
+          name: Snake-v1.3-Android-Test-APK
           path: snake-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
