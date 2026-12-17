@@ -1,4 +1,4 @@
-name: Snake Android v1.5 Test
+name: Snake Android v1.6 Test
 on:
   push:
     branches: [brainy-games-development]
@@ -58,6 +58,6 @@ jobs:
       - name: Upload Android test APK
         uses: actions/upload-artifact@v4
         with:
-          name: Snake-v1.5-Android-Test-APK
+          name: Snake-v1.6-Android-Test-APK
           path: snake-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
