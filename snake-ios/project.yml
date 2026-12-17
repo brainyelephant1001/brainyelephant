@@ -1,0 +1,23 @@
+name: Snake
+options:
+  bundleIdPrefix: com.brainyelephant
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+targets:
+  Snake:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: ../games/brainy-snake/index.html
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.brainyelephant.snake
+        INFOPLIST_KEY_CFBundleDisplayName: Snake
+        INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
+        GENERATE_INFOPLIST_FILE: "YES"
+        TARGETED_DEVICE_FAMILY: "1,2"
