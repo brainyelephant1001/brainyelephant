@@ -6,12 +6,14 @@ android {
   applicationId 'com.brainyelephant.decibelmeter'
   minSdk 24
   targetSdk 36
-  versionCode 7
-  versionName '1.0.5-rc6'
+  versionCode 8
+  versionName '1.0.6-rc7'
  }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies {
+ // Override the outdated transitive Fragment 1.1.0 flagged by Google Play.
+ implementation 'androidx.fragment:fragment:1.9.2'
  implementation 'com.google.android.gms:play-services-ads:25.5.0'
  implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
 }
