@@ -2,6 +2,6 @@ plugins { id 'com.android.application' }
 android {
  namespace 'com.brainyelephant.brainysnake'
  compileSdk 36
- defaultConfig { applicationId 'com.brainyelephant.brainysnake'; minSdk 24; targetSdk 36; versionCode 16; versionName '1.6' }
+ defaultConfig { applicationId 'com.brainyelephant.brainysnake'; minSdk 24; targetSdk 36; versionCode 17; versionName '1.7' }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
