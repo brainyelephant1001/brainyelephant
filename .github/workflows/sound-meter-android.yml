@@ -40,7 +40,7 @@ jobs:
           APK=sound-meter-ci/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee /tmp/sound-meter-badging.txt
-          grep -F "package: name='com.brainyelephant.decibelmeter' versionCode='9' versionName='1.0.7'" /tmp/sound-meter-badging.txt
+          grep -F "package: name='com.brainyelephant.decibelmeter' versionCode='11' versionName='1.1'" /tmp/sound-meter-badging.txt
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
       - name: Build unsigned Play testing Android App Bundle
         working-directory: sound-meter-ci
@@ -51,6 +51,10 @@ jobs:
           test -s "$AAB"
           unzip -t "$AAB"
           unzip -Z1 "$AAB" | grep -Fx 'base/manifest/AndroidManifest.xml'
+          unzip -p "$AAB" base/resources.pb > "$RUNNER_TEMP/ads-resources.pb"
+          grep -aFq 'ca-app-pub-8273133369742324~9850648161' "$RUNNER_TEMP/ads-resources.pb"
+          grep -aFq 'ca-app-pub-8273133369742324/3608673441' "$RUNNER_TEMP/ads-resources.pb"
+          if grep -aFq 'ca-app-pub-3940256099942544' "$RUNNER_TEMP/ads-resources.pb"; then exit 1; fi
           echo "Unsigned Play AAB built. Signing with a durable upload key is required before Play Console accepts it."
       - name: Archive unsigned Play testing bundle
         uses: actions/upload-artifact@v4
