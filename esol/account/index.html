@@ -49,8 +49,8 @@ const securityCheck=document.getElementById("security-check");
 const securityStatus=document.getElementById("security-status");
 const securityRetry=document.getElementById("security-retry");
 const TURNSTILE_SITE_KEY="0x4AAAAAAG2aBqpP6aRRUYxL";
-// Staged rollout: Supabase must enforce the token after the live widget is tested.
-const CAPTCHA_REQUIRED=false;
+// Supabase CAPTCHA protection is active and tested; require a fresh challenge before each request.
+const CAPTCHA_REQUIRED=true;
 let captchaToken="",widgetId=null,loadingWidget=false,submitting=false,scriptPromise=null,apiReady=false;
 function setSecurity(message,canRetry=false){
  securityStatus.textContent=message;
