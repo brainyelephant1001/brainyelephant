@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://challenges.cloudflare.com">
 <title>ESOL learner account | Brainy Elephant</title>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#172033;background:#f3f5f8}
@@ -48,30 +49,37 @@ const securityCheck=document.getElementById("security-check");
 const securityStatus=document.getElementById("security-status");
 const securityRetry=document.getElementById("security-retry");
 const TURNSTILE_SITE_KEY="0x4AAAAAAG2aBqpP6aRRUYxL";
-let captchaToken="",widgetId=null,loadingWidget=false,submitting=false,scriptPromise=null;
+// Staged rollout: Supabase must enforce the token after the live widget is tested.
+const CAPTCHA_REQUIRED=false;
+let captchaToken="",widgetId=null,loadingWidget=false,submitting=false,scriptPromise=null,apiReady=false;
 function setSecurity(message,canRetry=false){
  securityStatus.textContent=message;
  securityRetry.hidden=!canRetry;
- loginButton.disabled=submitting||!captchaToken;
+ loginButton.disabled=submitting||(CAPTCHA_REQUIRED&&!captchaToken);
 }
 function clearSecurity(message,canRetry=false){
  captchaToken="";
  setSecurity(message,canRetry);
 }
 function loadTurnstile(){
- if(window.turnstile?.render)return Promise.resolve();
+ if(apiReady&&window.turnstile?.render)return Promise.resolve();
  if(scriptPromise)return scriptPromise;
  scriptPromise=new Promise((resolve,reject)=>{
   const script=document.createElement("script");
-  script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-  script.async=true;
-  const timer=setTimeout(()=>fail(),15000);
-  function fail(){clearTimeout(timer);script.remove();reject(new Error("Security check unavailable"));}
-  script.onerror=fail;
-  script.onload=()=>{
-   if(!window.turnstile?.ready){fail();return;}
-   window.turnstile.ready(()=>{clearTimeout(timer);resolve();});
+  let finished=false;
+  function fail(message){
+   if(finished)return;finished=true;clearTimeout(timer);script.remove();
+   reject(new Error(message));
+  }
+  const timer=setTimeout(()=>fail("Security service did not respond in time."),25000);
+  window.beEsolTurnstileReady=()=>{
+   if(!window.turnstile?.render){fail("Security service did not initialise.");return;}
+   apiReady=true;
+   if(finished)return;finished=true;clearTimeout(timer);resolve();
   };
+  script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=beEsolTurnstileReady";
+  script.async=true;
+  script.onerror=()=>fail("Security service could not be loaded.");
   document.head.append(script);
  }).catch(err=>{scriptPromise=null;throw err;});
  return scriptPromise;
@@ -83,21 +91,22 @@ async function showSecurity(){
  try{
   await loadTurnstile();
   if(signedOut.hidden)return;
+  clearSecurity("Complete the security check.");
   widgetId=window.turnstile.render(securityCheck,{
    sitekey:TURNSTILE_SITE_KEY,
    size:securityCheck.clientWidth<300?"compact":"normal",
-   appearance:"interaction-only",
+   appearance:"always",
    "response-field":false,
    "refresh-expired":"auto",
    "refresh-timeout":"auto",
    callback:token=>{captchaToken=token;setSecurity("Security check complete.");},
    "expired-callback":()=>clearSecurity("Security check expired. Renewing…"),
    "timeout-callback":()=>clearSecurity("Security check timed out. Retrying…",true),
-   "error-callback":()=>clearSecurity("Security check could not complete. Please retry.",true)
+   "error-callback":code=>{clearSecurity("Security check could not complete ("+String(code)+"). Please retry.",true);return true;}
   });
- }catch{
+ }catch(err){
   widgetId=null;
-  clearSecurity("Security check unavailable. Check your connection and retry.",true);
+  clearSecurity((err.message||"Security check unavailable.")+(CAPTCHA_REQUIRED?" Please retry.":" Sign-in remains available while we set up protection."),true);
  }finally{loadingWidget=false;}
 }
 function hideSecurity(){
@@ -131,15 +140,17 @@ async function refresh(){
 document.getElementById("login-form").addEventListener("submit",async e=>{
  e.preventDefault();
  if(submitting)return;
- if(!captchaToken){setSecurity("Please complete the security check first.",true);return;}
+ if(CAPTCHA_REQUIRED&&!captchaToken){setSecurity("Please complete the security check first.",true);return;}
  const token=captchaToken;captchaToken="";submitting=true;
  loginButton.disabled=true;status.textContent="Requesting sign-in link…";
  const email=document.getElementById("email").value.trim();
- try{const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:ESOL_ACCOUNT_REDIRECT,shouldCreateUser:true,captchaToken:token}});
+ try{const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:ESOL_ACCOUNT_REDIRECT,shouldCreateUser:true,...(token?{captchaToken:token}:{})}});
  status.textContent=error?"Unable to send a link. Please check the email address and try again.":"Check your email for a sign-in or registration link.";
  }catch{status.textContent="Sign-in request failed. Please try again later.";}finally{submitting=false;if(!signedOut.hidden)resetSecurity();}
 });
 document.getElementById("signout-button").addEventListener("click",async()=>{await client.auth.signOut();lastUserId=null;status.textContent="Signed out.";await refresh();});
 client.auth.onAuthStateChange(()=>{setTimeout(()=>{refresh().catch(()=>{status.textContent="Unable to check your session.";});},0);});
+setSecurity("Loading security check…");
+void showSecurity();
 await refresh();
 </script></body></html>
