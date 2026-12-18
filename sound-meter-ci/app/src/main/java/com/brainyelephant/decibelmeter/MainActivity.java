@@ -39,10 +39,9 @@ public class MainActivity extends Activity {
   consentInfo.requestConsentInfoUpdate(this,params,()->{
    updatePrivacyButton();
    UserMessagingPlatform.loadAndShowConsentFormIfRequired(this,error->{
-    updatePrivacyButton();loadTestAdsIfAllowed();
+    updatePrivacyButton();loadAdsIfAllowed();
    });
-   loadTestAdsIfAllowed();
-  },error->{updatePrivacyButton();loadTestAdsIfAllowed();});
+  },error->{updatePrivacyButton();loadAdsIfAllowed();});
  }
  void construct(){
   LinearLayout root=vertical();root.setBackgroundColor(BLACK);setContentView(root);
@@ -71,7 +70,8 @@ public class MainActivity extends Activity {
   body.addView(cal);showOffset();minus.setOnClickListener(v->adjust(-1));plus.setOnClickListener(v->adjust(1));
   privacyButton=button("PRIVACY OPTIONS");privacyButton.setVisibility(View.GONE);body.addView(privacyButton);
   privacyButton.setOnClickListener(v->UserMessagingPlatform.showPrivacyOptionsForm(this,error->{
-   updatePrivacyButton();loadTestAdsIfAllowed();
+   if(ad!=null){((FrameLayout)findViewById(6203)).removeView(ad);ad.destroy();ad=null;adsRequested=false;}
+   updatePrivacyButton();loadAdsIfAllowed();
   }));
   TextView warning=text("Indicative dB estimate only. A phone microphone is not a calibrated sound-level instrument. Colours are illustrative, not safety limits. Audio is processed locally and never saved.",12);
   warning.setPadding(dp(5),dp(8),dp(5),dp(8));body.addView(warning);
@@ -82,14 +82,14 @@ public class MainActivity extends Activity {
   privacyButton.setVisibility(consentInfo.getPrivacyOptionsRequirementStatus()
    ==ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED?View.VISIBLE:View.GONE);
  }
- void loadTestAdsIfAllowed(){
-  if(adsRequested||!consentInfo.canRequestAds())return;
+ void loadAdsIfAllowed(){
+  if(isDestroyed()||isFinishing()||adsRequested||!consentInfo.canRequestAds())return;
   adsRequested=true;
   MobileAds.initialize(this,unused->{});
   ad=new AdView(this);
   ad.setAdSize(AdSize.BANNER);
-  ad.setAdUnitId("ca-app-pub-3940256099942544/6300978111");
-  ((FrameLayout)findViewById(6203)).addView(ad);
+  ad.setAdUnitId(getString(R.string.banner_unit));
+  ((FrameLayout)findViewById(6203)).addView(ad,new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER));
   ad.loadAd(new AdRequest.Builder().build());
  }
  void adjust(int n){offset=Math.max(-40,Math.min(40,offset+n));getPreferences(0).edit().putFloat("offset",(float)offset).apply();showOffset();}

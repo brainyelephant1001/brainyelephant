@@ -6,8 +6,18 @@ android {
   applicationId 'com.brainyelephant.decibelmeter'
   minSdk 24
   targetSdk 36
-  versionCode 8
-  versionName '1.0.6-rc7'
+  versionCode 9
+  versionName '1.0.7'
+ }
+ buildTypes {
+  debug {
+   resValue "string", "ads_app", "ca-app-pub-3940256099942544~3347511713"
+   resValue "string", "banner_unit", "ca-app-pub-3940256099942544/6300978111"
+  }
+  release {
+   resValue "string", "ads_app", "ca-app-pub-8273133369742324~9850648161"
+   resValue "string", "banner_unit", "ca-app-pub-8273133369742324/3608673441"
+  }
  }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
