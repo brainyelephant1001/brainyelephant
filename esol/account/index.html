@@ -21,7 +21,10 @@ button:disabled{opacity:.6;cursor:default}button.secondary{background:#eee;color
 <section id="signed-out">
 <p>Enter your email address to create an account or sign in. Follow the link sent to your email. Course access is activated separately after payment is verified.</p>
 <form id="login-form"><label for="email">Account email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
-<button id="login-button" type="submit">Create account / sign in</button></form>
+<div id="security-check" style="margin-top:14px"></div>
+<p id="security-status" role="status" aria-live="polite">Loading security check…</p>
+<button id="security-retry" class="secondary" type="button" hidden>Retry security check</button>
+<button id="login-button" type="submit" disabled>Create account / sign in</button></form>
 </section>
 <section id="signed-in" hidden>
 <p>Signed in as <strong id="account-email"></strong></p>
@@ -40,10 +43,81 @@ if(!window.supabase?.createClient){status.textContent="Sign-in service unavailab
 const client=window.supabase.createClient(ESOL_SUPABASE_URL,ESOL_SUPABASE_PUBLISHABLE_KEY);
 const signedOut=document.getElementById("signed-out"),signedIn=document.getElementById("signed-in");
 let lastUserId=null;
+const loginButton=document.getElementById("login-button");
+const securityCheck=document.getElementById("security-check");
+const securityStatus=document.getElementById("security-status");
+const securityRetry=document.getElementById("security-retry");
+const TURNSTILE_SITE_KEY="0x4AAAAAAG2aBqpP6aRRUYxL";
+let captchaToken="",widgetId=null,loadingWidget=false,submitting=false,scriptPromise=null;
+function setSecurity(message,canRetry=false){
+ securityStatus.textContent=message;
+ securityRetry.hidden=!canRetry;
+ loginButton.disabled=submitting||!captchaToken;
+}
+function clearSecurity(message,canRetry=false){
+ captchaToken="";
+ setSecurity(message,canRetry);
+}
+function loadTurnstile(){
+ if(window.turnstile?.render)return Promise.resolve();
+ if(scriptPromise)return scriptPromise;
+ scriptPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+  script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+  script.async=true;
+  const timer=setTimeout(()=>fail(),15000);
+  function fail(){clearTimeout(timer);script.remove();reject(new Error("Security check unavailable"));}
+  script.onerror=fail;
+  script.onload=()=>{
+   if(!window.turnstile?.ready){fail();return;}
+   window.turnstile.ready(()=>{clearTimeout(timer);resolve();});
+  };
+  document.head.append(script);
+ }).catch(err=>{scriptPromise=null;throw err;});
+ return scriptPromise;
+}
+async function showSecurity(){
+ if(widgetId!==null||loadingWidget||signedOut.hidden)return;
+ loadingWidget=true;
+ clearSecurity("Loading security check…");
+ try{
+  await loadTurnstile();
+  if(signedOut.hidden)return;
+  widgetId=window.turnstile.render(securityCheck,{
+   sitekey:TURNSTILE_SITE_KEY,
+   size:securityCheck.clientWidth<300?"compact":"normal",
+   appearance:"interaction-only",
+   "response-field":false,
+   "refresh-expired":"auto",
+   "refresh-timeout":"auto",
+   callback:token=>{captchaToken=token;setSecurity("Security check complete.");},
+   "expired-callback":()=>clearSecurity("Security check expired. Renewing…"),
+   "timeout-callback":()=>clearSecurity("Security check timed out. Retrying…",true),
+   "error-callback":()=>clearSecurity("Security check could not complete. Please retry.",true)
+  });
+ }catch{
+  widgetId=null;
+  clearSecurity("Security check unavailable. Check your connection and retry.",true);
+ }finally{loadingWidget=false;}
+}
+function hideSecurity(){
+ captchaToken="";
+ if(widgetId!==null){window.turnstile.remove(widgetId);widgetId=null;}
+ setSecurity("Loading security check…");
+}
+function resetSecurity(){
+ clearSecurity("Renewing security check…");
+ if(widgetId!==null){
+  try{window.turnstile.reset(widgetId);return;}
+  catch{widgetId=null;securityCheck.replaceChildren();}
+ }
+ void showSecurity();
+}
+securityRetry.addEventListener("click",resetSecurity);
 async function refresh(){
  const {data:{user},error}=await client.auth.getUser();
- if(error||!user){lastUserId=null;signedOut.hidden=false;signedIn.hidden=true;return;}
- signedOut.hidden=true;signedIn.hidden=false;document.getElementById("account-email").textContent=user.email||"learner";
+ if(error||!user){lastUserId=null;signedOut.hidden=false;signedIn.hidden=true;void showSecurity();return;}
+ signedOut.hidden=true;signedIn.hidden=false;hideSecurity();document.getElementById("account-email").textContent=user.email||"learner";
  if(lastUserId===user.id)return;lastUserId=user.id;
  const access=document.getElementById("access-status");access.textContent="Checking account access…";
  const {data,error:queryError}=await client.from("be_esol_entitlements").select("plan_code,valid_until").eq("user_id",user.id).maybeSingle();
@@ -55,12 +129,15 @@ async function refresh(){
  access.textContent=isAdmin?"Administrator course access is active.":valid?"Approved learner access is active.":"No active course access is recorded for this account.";
 }
 document.getElementById("login-form").addEventListener("submit",async e=>{
- e.preventDefault();const button=document.getElementById("login-button");
- button.disabled=true;status.textContent="Requesting sign-in link…";
+ e.preventDefault();
+ if(submitting)return;
+ if(!captchaToken){setSecurity("Please complete the security check first.",true);return;}
+ const token=captchaToken;captchaToken="";submitting=true;
+ loginButton.disabled=true;status.textContent="Requesting sign-in link…";
  const email=document.getElementById("email").value.trim();
- try{const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:ESOL_ACCOUNT_REDIRECT,shouldCreateUser:true}});
+ try{const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:ESOL_ACCOUNT_REDIRECT,shouldCreateUser:true,captchaToken:token}});
  status.textContent=error?"Unable to send a link. Please check the email address and try again.":"Check your email for a sign-in or registration link.";
- }catch{status.textContent="Sign-in request failed. Please try again later.";}finally{button.disabled=false;}
+ }catch{status.textContent="Sign-in request failed. Please try again later.";}finally{submitting=false;if(!signedOut.hidden)resetSecurity();}
 });
 document.getElementById("signout-button").addEventListener("click",async()=>{await client.auth.signOut();lastUserId=null;status.textContent="Signed out.";await refresh();});
 client.auth.onAuthStateChange(()=>{setTimeout(()=>{refresh().catch(()=>{status.textContent="Unable to check your session.";});},0);});
