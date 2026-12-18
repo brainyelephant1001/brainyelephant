@@ -6,7 +6,12 @@ import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.view.WindowInsets;
-import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.Button;
+import android.view.View;
+import android.view.Gravity;
+import com.google.android.gms.ads.*;
+import com.google.android.ump.*;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -14,12 +19,38 @@ import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
     private WebView webView;
+    private ConsentInformation consent;
+    private Button privacy;
+    private LinearLayout root;
+    private AdView banner;
+
+    private void refreshBanner() {
+        if (isDestroyed() || isFinishing()) return;
+        privacy.setVisibility(consent.getPrivacyOptionsRequirementStatus() ==
+            ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED ? View.VISIBLE : View.GONE);
+        if (banner != null) {
+            root.removeView(banner);
+            banner.destroy();
+            banner = null;
+        }
+        if (!consent.canRequestAds()) return;
+        MobileAds.initialize(this, status -> {});
+        banner = new AdView(this);
+        banner.setAdSize(AdSize.BANNER);
+        banner.setAdUnitId(getString(R.string.banner_unit));
+        LinearLayout.LayoutParams layout = new LinearLayout.LayoutParams(-2,-2);
+        layout.gravity = Gravity.CENTER_HORIZONTAL;
+        layout.topMargin = Math.round(8 * getResources().getDisplayMetrics().density);
+        root.addView(banner, layout);
+        banner.loadAd(new AdRequest.Builder().build());
+    }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().setStatusBarColor(Color.BLACK);
         getWindow().setNavigationBarColor(Color.BLACK);
         getWindow().getDecorView().setBackgroundColor(Color.BLACK);
-        final FrameLayout root=new FrameLayout(this);
+        root=new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.BLACK);
         webView=new WebView(this);
         webView.setBackgroundColor(Color.BLACK);
@@ -32,7 +63,13 @@ public class MainActivity extends Activity {
         s.setAllowUniversalAccessFromFileURLs(false);
         webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient());
-        root.addView(webView,new FrameLayout.LayoutParams(-1,-1));
+        root.addView(webView,new LinearLayout.LayoutParams(-1,0,1f));
+        privacy=new Button(this);
+        privacy.setText("Privacy options");
+        privacy.setVisibility(View.GONE);
+        root.addView(privacy, new LinearLayout.LayoutParams(-1,-2));
+        consent=UserMessagingPlatform.getConsentInformation(this);
+        privacy.setOnClickListener(v -> UserMessagingPlatform.showPrivacyOptionsForm(this, error -> refreshBanner()));
         // Account for Android's system bars before laying out the fixed ad strip.
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R){
             getWindow().setDecorFitsSystemWindows(false);
@@ -44,8 +81,12 @@ public class MainActivity extends Activity {
         }
         setContentView(root);
         webView.loadUrl("file:///android_asset/index.html");
+        consent.requestConsentInfoUpdate(this, new ConsentRequestParameters.Builder().build(), () -> {
+            if (!isDestroyed() && !isFinishing())
+                UserMessagingPlatform.loadAndShowConsentFormIfRequired(this, error -> refreshBanner());
+        }, error -> refreshBanner());
     }
-    @Override protected void onPause(){if(webView!=null)webView.onPause();super.onPause();}
-    @Override protected void onResume(){super.onResume();if(webView!=null)webView.onResume();}
-    @Override protected void onDestroy(){if(webView!=null)webView.destroy();super.onDestroy();}
+    @Override protected void onPause(){if(webView!=null)webView.onPause();if(banner!=null)banner.pause();super.onPause();}
+    @Override protected void onResume(){super.onResume();if(webView!=null)webView.onResume();if(banner!=null)banner.resume();}
+    @Override protected void onDestroy(){if(webView!=null)webView.destroy();if(banner!=null)banner.destroy();super.onDestroy();}
 }
