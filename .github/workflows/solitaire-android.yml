@@ -43,6 +43,10 @@ jobs:
           test -s "$AAB"
           unzip -t "$AAB"
           unzip -Z1 "$AAB" | grep -Fx 'base/manifest/AndroidManifest.xml'
+          unzip -p "$AAB" base/resources.pb > "$RUNNER_TEMP/ads-resources.pb"
+          grep -aFq 'ca-app-pub-8273133369742324~2269184385' "$RUNNER_TEMP/ads-resources.pb"
+          grep -aFq 'ca-app-pub-8273133369742324/6372080929' "$RUNNER_TEMP/ads-resources.pb"
+          if grep -aFq 'ca-app-pub-3940256099942544' "$RUNNER_TEMP/ads-resources.pb"; then exit 1; fi
       - name: Upload unsigned Play AAB
         uses: actions/upload-artifact@v4
         with:
