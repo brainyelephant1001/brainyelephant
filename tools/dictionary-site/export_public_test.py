@@ -20,7 +20,7 @@ def export(data,db_path,checkout):
     def get(path):
         c=http.client.HTTPConnection('127.0.0.1',srv.server_port,timeout=10);c.request('GET',path)
         r=c.getresponse();text=r.read().decode();assert r.status==200,(path,r.status);c.close();return text
-    def transform(text):
+    def transform(text, analytics=True):
         # Convert known word links to real exported pages; preserve wording for
         # unexported references without creating misleading links.
         def word_link(match):
@@ -40,6 +40,8 @@ def export(data,db_path,checkout):
         text=text.replace('source definition records',f'source definition records · {len(words)} pages in this preview')
         text=text.replace('This local test is set to noindex and is not accessible to Google. A public deployment with a controlled URL is required to test indexing and rankings.','This is a small public preview on brainyelephant.com. Its word pages are accessible to search engines; indexing and ranking take time and are not guaranteed.')
         text=text.replace('The current source collection can contain adult or offensive language, labelled where the source provides labels.','The full source collection can contain adult or offensive language, labelled where the source provides labels; this preview offers a small selected vocabulary.')
+        if analytics:
+            text=text.replace("</head>", '<link rel="stylesheet" href="/assets/be-analytics.css?v=1"><script src="/assets/be-analytics.js?v=1" defer></script></head>', 1)
         return text
     try:
         (out/'index.html').write_text(transform(get('/')),encoding='utf-8')
@@ -48,7 +50,7 @@ def export(data,db_path,checkout):
         for word in words:
             folder=out/'word'/word;folder.mkdir(parents=True,exist_ok=True)
             (folder/'index.html').write_text(transform(get(server.word_url(word))),encoding='utf-8')
-        search=transform(get('/search'))
+        search=transform(get('/search'),analytics=False)
         search=search.replace('Search our combined offline dictionary.',f'This public preview contains {len(words)} word pages from our larger dictionary.')
         search=search.replace('<section class="plain-page">','<section class="plain-page"><p id="search-status" role="status"></p>',1)
         (out/'search.html').write_text(search,encoding='utf-8')
