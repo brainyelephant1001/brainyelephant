@@ -1,15 +1,16 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>BS Meter · Brainy Elephant</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#2a4051,#0b131c 80%);color:#fff9e8;font:16px system-ui;min-height:100vh;padding:20px 14px}main{max-width:470px;margin:auto}header,nav,section{display:flex;align-items:center;justify-content:space-between;gap:10px}header,small,b,label{font: bold 12px monospace;letter-spacing:1.5px}h1{font:italic 1000 46px Arial;letter-spacing:-3px;margin:14px 0}h1 span{color:#ffb343}button,input{font:inherit;border:none;border-radius:12px;padding:14px;min-width:0}button{background:#304356;color:inherit;cursor:pointer;font-weight:700}button:active{transform:translateY(2px)}button:hover{filter:brightness(1.13)}header button,#reset{font:13px system-ui;padding:9px 12px}article{background:linear-gradient(#fff6dc,#e8dfc8);color:#172431;border:6px solid #080f17;box-shadow:0 0 0 2px #536575, inset 0 5px 15px #69421240,0 12px 26px #0005;border-radius:23px;text-align:center;padding:6px 0 17px;overflow:hidden}svg{display:block;width:100%}#arm{transform-origin:210px 194px;transform:rotate(-75deg);transition:transform .48s cubic-bezier(.2,1.45,.42,1)}#score{font:900 44px monospace;display:block;margin-top:-10px}#rating{font:900 22px Arial;text-transform:uppercase}article.hot{background:#b92521;color:white;box-shadow:0 0 28px #ff5737}article.hot svg{background:#ffdbab;border-radius:14px;margin-bottom:11px}p{text-align:center;min-height:42px;color:#ffcb77;margin:17px 0 5px;font-weight:600}nav button,input{flex:1}#demo{background:#ffba52;color:#142231}#mic.on{background:#c13631}form{display:flex;gap:7px;margin:12px 0 20px}input{background:#101d29;color:white;border:1px solid #516476}section{border-top:1px solid #405060;padding:12px 0}footer,details{color:#b7c6d0;font-size:13px;line-height:1.55}details{margin:8px 0 14px}summary{cursor:pointer}label{letter-spacing:0}output{font-weight:900;color:#ffbc52}
-</style>
+textarea{min-width:0;flex:1;border-radius:10px;padding:12px;height:110px}#heard{overflow-wrap:anywhere;color:#bed2df}#results{line-height:1.7}h4,#summary{color:#ffba52}#summary{letter-spacing:0}#status{min-height:0;font-size:14px}button:disabled{opacity:.5}svg{max-height:210px}details{padding:10px 0}</style>
 <main><header>BRAINY ELEPHANT <button id=sound>Bell on</button></header>
 <section style="border:none;padding:0"><h1>BS <span>METER</span></h1><b>OVERLOADS <output id=count>0</output></b></section>
-<article id=face><svg viewBox="0 0 420 220" aria-label="BS meter dial"><g id=scale></g><g id=arm><path d="M210 18L216 209H204Z" fill="#c62924" stroke="#681b17"/></g><circle cx="210" cy="194" r="15" fill="#172431"/><circle cx="210" cy="194" r="6" fill="#89949b"/></svg><strong id=score>0%</strong><div id=rating aria-live=polite>Sounds legit</div></article>
-<p id=message>Try the demo or type “Trust me…”</p>
-<nav><button id=demo>▶ Run demo</button><button id=mic>Say a phrase</button></nav>
-<form><input id=phrase aria-label="Phrase to test" placeholder="Like, honestly, basically…" maxlength=300 required><button>Test</button></form>
+<b style="color:#ffba52">WESTMINSTER EDITION · 0.2</b><article style="margin-top:12px" id=face><svg viewBox="0 0 420 220" aria-label="BS meter dial"><g id=scale></g><g id=arm><path d="M210 18L216 209H204Z" fill="#c62924" stroke="#681b17"/></g><circle cx="210" cy="194" r="15" fill="#172431"/><circle cx="210" cy="194" r="6" fill="#89949b"/></svg><strong id=score>0%</strong><div id=rating aria-live=polite>Order, order</div></article>
+<p id=message>Ready for questions</p>
+<nav><button id=demo>▶ Run demo</button><button id=mic>● Start mic</button></nav>
+<p id=status>Play a speech on another device</p><div id=heard></div><h3>Read between the lines</h3><b id=summary></b><div id=results></div>
+<details><summary>Test a YouTube transcript</summary><form><textarea id=phrase placeholder="Paste captions here. Starts a fresh report." required maxlength=100000></textarea><button>Analyse</button></form></details>
 <section><label><input type=checkbox id=buzz checked> Vibration</label><button id=reset>Reset session</button></section>
-<details><summary>Trigger words & microphone privacy</summary>Like, but, what, wat, literally, basically, obviously, honestly, trust me, believe me, to be fair, let me explain, I swear, at the end of the day. Repeats score extra. Use the mic only with everyone’s permission. Android speech recognition may send audio to its provider. Demo and typing work offline. Nothing is saved by this page.</details>
+<details><summary>Scoring &amp; phrase list</summary>Matches add 12–40 points. Repeats add up to 24 extra. Previous government plus £22bn black hole within three matches rings the bell. Counts continue during cooldown. No judgement about accuracy or intent.<p id=list></p></details>
 <footer>For laughs only. This counts phrases and cannot detect lies.</footer></main>
 <script>
 const $=id=>document.getElementById(id),words=['like','but','what','wat','literally','basically','obviously','honestly','trust me','believe me','to be fair','let me explain','i swear','at the end of the day'];
@@ -30,26 +31,75 @@ function bell(){
 function draw(){
  $('arm').style.transform='rotate('+(hot?83:value*1.5-75)+'deg)';
  $('face').classList.toggle('hot',hot);$('score').textContent=value+'%';
- $('rating').textContent=hot?'BS OVERLOAD!':['Sounds legit','Interesting…','Getting suspicious','Seriously?','Almost there!'][Math.max(0,Math.ceil(value/20)-1)];
+ $('rating').textContent=hot?'BS OVERLOAD!':['Order, order','Interesting…','Familiar lines','Seriously?','Almost there!'][Math.max(0,Math.ceil(value/20)-1)];
  $('count').textContent=n
 }
-function stopDemo(){clearInterval(interval);$('demo').textContent='▶ Run demo'}
-function clearDial(){clearTimeout(timer);stopDemo();seen.clear();value=0;hot=false;draw()}
-function test(s){
- if(hot)return;
- let hits=s.toLowerCase().replace(/[^a-z]+/g,' ').match(new RegExp('\\b('+words.join('|')+')\\b','g'))||[];
- $('message').textContent=hits.length?'“'+hits.join(' • ')+'”':'No triggers. Very convincing.';
- for(let w of hits){value+=seen.has(w)?32:w.includes(' ')?26:18;seen.add(w);if(value>=100){hot=true;n++;stopDemo();bell();$('message').textContent='Please allow the speaker time to recover.';timer=setTimeout(()=>{clearDial();$('message').textContent='Ready for another round.'},3200);break}}
- draw()
-}
-function stop(){if(rec){let old=rec;rec=null;old.abort()}$('mic').textContent='Say a phrase';$('mic').className=''}
-$('demo').onclick=()=>{audio();stop();clearDial();let q=['Honestly','like','basically','like','trust me'];test(q.shift());interval=setInterval(()=>test(q.shift()),720);$('demo').textContent='↻ Restart'};
-document.querySelector('form').onsubmit=e=>{e.preventDefault();audio();stopDemo();test($('phrase').value);$('phrase').value=''};
-$('sound').onclick=()=>{audible=!audible;$('sound').textContent=audible?'Bell on':'Bell off';if(!audible){ctx?.close();ctx=null}else audio()};
-$('reset').onclick=()=>{stop();n=0;clearDial();ctx?.close();ctx=null;$('message').textContent='Fresh start. We believe you.'};
-$('mic').onclick=()=>{
- if(hot)return;
- audio();stopDemo();
- if(confirm('Use Android speech recognition for one phrase? Your speech provider may process audio online. Only continue with everyone’s permission.'))Phone.listen()
+const categories={
+'Slogans':['stop the boats','smash the gangs','get brexit done','take back control','strong and stable','levelling up','fixing the foundations','long term economic plan','make work pay','change begins now','build back better','for the many not the few','a fresh start','tough on crime','country first party second','protect our borders','cut waiting lists','secure our borders','the will of the people','a brighter future','make britain great again'],
+'Inheritance':['22 billion black hole','the previous government','the last government','the previous administration','we inherited','the mess we inherited','the party opposite','fourteen years of','the last fourteen years','when they were in power','the outgoing government','left us with'],
+'Set phrases':['let me be absolutely clear','let me be clear','to be absolutely clear','what i would say is','what i will say is','the reality is','the truth is','the fact of the matter is','the point is','with all due respect','that is a very good question','thank you for that question','if i may','as i have said','as i said','i make no apology','let me finish','let me just say','i have always been clear','i have been very clear','i think it is important','i would remind','what matters is'],
+'Promises':['we will deliver','we are committed to','we have no plans','we are doing everything we can','we are working hard','we are taking action','we have taken action','fully costed','i take full responsibility','i have every confidence','we will continue to','we are determined to','i can assure','we are investing','our number one priority'],
+'Timing':['in due course','at the appropriate time','lessons will be learned','lessons have been learned','moving forward','going forward','in the fullness of time','as soon as possible','we will look into','under review','an independent inquiry','it would be wrong to speculate','i cannot comment','i cannot give a running commentary'],
+'Public appeals':['the british people','working people','working families','hard working families','ordinary people','up and down the country','in the national interest','across the country','on the doorstep','people want us to','people are telling me','the taxpayer','our constituents','my constituents','cost of living crisis']
 };
+const table=new Map(Object.entries(categories).flatMap(([cat,items])=>items.map(p=>[p,cat])));
+const phrases=[...table.keys()].sort((a,b)=>b.length-a.length);
+const totals=new Map(),groups=new Map();
+let tail='',hits=0,reps=0,live=false,inherit=0,hole=0;
+function clean(s){return s.toLowerCase().replace(/[’‘]/g,"'").replace(/we're/g,'we are').replace(/that's/g,'that is').replace(/i've/g,'i have').replace(/it's/g,'it is').replace(/can't/g,'cannot').replace(/[^a-z0-9]+/g,' ').replace(/\b14\b/g,'fourteen').replace(/\b(?:twenty two|22) *(?:billion|bn|b)\b(?: pounds?| pound)?/g,'22 billion').replace(/\bblackhole\b/g,'black hole').replace(/\s+/g,' ').trim()}
+function heard(s,final){
+ $('heard').textContent=s.slice(-220);
+ if(!final)return;
+ const text=clean(tail+' '+s);if(!text)return;
+ let all=text.split(' '),pos=0,found=[];
+ while(pos<all.length){
+  let rest=all.slice(pos,pos+10).join(' ')+' ';
+  let key=phrases.find(p=>rest.startsWith(p+' '));
+  if(!key){pos++;continue}
+  found.push(key);pos+=key.split(' ').length;
+  const cat=table.get(key),prev=totals.get(key)||0;
+  totals.set(key,prev+1);groups.set(cat,(groups.get(cat)||0)+1);
+  hits++;if(prev)reps++;
+  if(!hot){
+   let points=key==='22 billion black hole'||key==='stop the boats'?40:cat==='Slogans'?30:cat==='Public appeals'?12:18;
+   if(key==='22 billion black hole')hole=hits;
+   if(['the previous government','the last government','the previous administration'].includes(key))inherit=hits;
+   value+=points+Math.min(prev*8,24);
+   if(hole&&inherit&&Math.abs(hole-inherit)<=3)value=100;
+   if(value>=100){value=100;hot=true;n++;bell();timer=setTimeout(()=>{hot=false;value=0;hole=inherit=0;draw();$('message').textContent='The House will now come to order.'},3000)}
+  }
+ }
+ tail='';
+ if(live){
+  for(let j=Math.max(0,all.length-8);j<all.length;j++){
+   let part=all.slice(j).join(' ');
+   if((['twenty','twenty two'].includes(part)||phrases.some(p=>p.startsWith(part+' ')))&&!found.some(p=>p.endsWith(part))){tail=part;break}
+  }
+ }
+ $('message').textContent=hot?'Parliamentary levels exceeded!':found.length?'“'+found.at(-1)+'”':'No new catchphrases';
+ draw();report()
+}
+function report(){
+ $('summary').textContent=hits+' matches  ·  '+reps+' repeats  ·  '+totals.size+' distinct';
+ $('results').replaceChildren();
+ for(const [cat,num] of groups){
+  let group=document.createElement('h4');group.textContent=cat+' · '+num;$('results').append(group);
+  for(const [p,k] of totals)if(table.get(p)===cat){
+   let row=document.createElement('div');row.textContent=k+' ×  '+p;$('results').append(row)
+  }
+ }
+}
+function state(on,msg){live=on;$('mic').textContent=on?'■ Stop':'● Start mic';$('mic').className=on?'on':'';$('status').textContent=msg;$('demo').disabled=on;if(!on)tail=''}
+function reset(){clearTimeout(timer);clearInterval(interval);totals.clear();groups.clear();hits=reps=n=value=hole=inherit=0;hot=false;tail='';$('heard').textContent='';$('message').textContent='Ready for questions';draw();report()}
+$('mic').onclick=()=>{
+ if(live){Phone.stop();return}
+ if(!confirm('Listen while this app is open? Android may send speech to its recognition provider. Use public recordings or get permission. This app keeps no recordings.'))return;
+ audio();reset();$('status').textContent='Starting…';Phone.listen()
+};
+$('demo').onclick=()=>{audio();reset();state(false,'Demo • sample speech');let q=['Let me be clear','We will deliver','We will deliver','The previous government left a £22bn black hole'];interval=setInterval(()=>{heard(q.shift(),true);if(!q.length)clearInterval(interval)},850)};
+$('reset').onclick=()=>{if(live)Phone.stop();reset();state(false,'Session cleared');$('phrase').value=''};
+document.querySelector('form').onsubmit=e=>{e.preventDefault();if(live){Phone.stop()}audio();reset();state(false,'Transcript • new session');heard($('phrase').value,true)};
+$('sound').onclick=()=>{audible=!audible;$('sound').textContent=audible?'Bell on':'Bell off';if(!audible){ctx?.close();ctx=null}else audio()};
+$('list').textContent=phrases.join(' • ');
+report()
 </script></html>
