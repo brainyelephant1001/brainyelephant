@@ -52,14 +52,14 @@ footer{text-align:center;color:#536079;font-size:13px;padding:20px}
 <div class="search-box"><input id="query" maxlength="100" autocomplete="off" placeholder="For example: colour" required><button type="submit">Search</button></div></form>
 </section>
 <div class="layout"><section class="result" aria-live="polite">
-<h2 id="resultTitle">Dictionary search</h2><p id="status" role="status">Enter a word or phrase to begin.</p><div id="definitions"></div><div class="suggestions" id="suggestions" aria-label="Similar starting words"></div>
+<h2 id="resultTitle">Dictionary search</h2><p id="status" role="status">Enter a word or phrase to begin.</p><div id="definitions"></div><div class="suggestions" id="suggestions" aria-label="Suggested entries"></div>
 </section>
 <aside class="aside-panel" aria-label="Related educational promotion">
 <p class="ad-label">Advertisement · Brainy Elephant family</p><div class="promo-title" id="promoTitle"></div><p class="promo-copy" id="promoCopy"></p><a class="promo-link" id="promoLink" href="/">Explore</a>
 </aside></div>
 <section class="about" aria-labelledby="explore-dictionary"><h2 id="explore-dictionary">Explore word meanings in more detail</h2><p>Browse our <a href="/dictionary/">illustrated selection of 36 English word definitions</a>, including <a href="/dictionary/word/internet/">internet</a> and <a href="/dictionary/word/research/">research</a>. Each entry shows definitions with source credits, and selected entries include clear explanations and examples.</p></section>
 <section class="about"><h2>About this dictionary</h2>
-<p>Definitions and examples come from Open English WordNet 2025+. The source includes different varieties of English and potentially sensitive vocabulary. Dictionary inclusion does not establish eligibility in a word game.</p>
+<p>Brainy Elephant supplies entries marked as such. Other definitions and examples come from Open English WordNet 2025+. The source includes different varieties of English and potentially sensitive vocabulary. Dictionary inclusion does not establish eligibility in a word game.</p>
 <p>Dictionary content © Open English WordNet contributors · <a href="https://en-word.net/" target="_blank" rel="noopener">Open English WordNet</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Adapted into searchable alphabetical data files. Searches are performed in your browser rather than sent to Brainy Elephant.</p></section>
 </main><footer>© 2026 Brainy Elephant Ltd · Education with a difference.</footer>
 <script>
@@ -90,26 +90,66 @@ footer{text-align:center;color:#536079;font-size:13px;padding:20px}
      if(!("DecompressionStream" in window))throw new Error("This browser needs an update to search the compressed dictionary.");
      const stream=response.body.pipeThrough(new DecompressionStream("gzip"));
      const json=await new Response(stream).text();
-     return JSON.parse(json);
+     const data=JSON.parse(json);
+     if(letter==="a" && !data.analytics){
+       data.analytics={source:"Brainy Elephant",senses:[
+         {part_of_speech:"noun",definition:"The study of data to find patterns and help people make decisions.",examples:["The team uses analytics to understand how people learn."]},
+         {part_of_speech:"noun",definition:"Figures or reports that show how something is used or how well it performs.",examples:["Our website analytics show which pages visitors read most often."]}
+       ]};
+     }
+     return data;
    })();
    cache.set(letter,promise);
    try{return await promise}catch(error){cache.delete(letter);throw error}
  }
- function normalise(word){return word.trim().normalize("NFC").toLocaleLowerCase("en-GB");}
+ function normalise(word){return word.trim().replace(/\s+/g," ").replace(/[‘’]/g,"'").normalize("NFC").toLocaleLowerCase("en-GB");}
  function add(tag,text,parent,cls){
    const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;parent.appendChild(el);return el;
  }
+ // Bounded edit distance, including adjacent swapped letters.
+ function closeMatch(a,b,limit){
+   if(Math.abs(a.length-b.length)>limit)return limit+1;
+   let prev=Array.from({length:b.length+1},(_,i)=>i),older;
+   for(let i=1;i<=a.length;i++){
+     const row=[i];
+     let best=i;
+     for(let j=1;j<=b.length;j++){
+       row[j]=Math.min(prev[j]+1,row[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+       if(i>1 && j>1 && a[i-1]===b[j-2] && a[i-2]===b[j-1])
+         row[j]=Math.min(row[j],older[j-2]+1);
+       best=Math.min(best,row[j]);
+     }
+     if(best>limit)return limit+1;
+     older=prev;prev=row;
+   }
+   return prev[b.length];
+ }
+ function suggest(data,q){
+   const limit=q.length<3?0:q.length<6?1:2;
+   const matches=[];
+   for(const word of Object.keys(data)){
+     if(word.startsWith(q))matches.push([word,0]);
+     else if(limit && q.length<=64){
+       const score=closeMatch(q,word,limit);
+       if(score<=limit)matches.push([word,score]);
+     }
+   }
+   return matches.sort(([a,x],[b,y])=>x-y||a.length-b.length||a.localeCompare(b,"en")).slice(0,15).map(([word])=>word);
+ }
+ let latest=0;
  async function lookup(raw){
-   const q=normalise(raw);if(!q)return;
+   const request=++latest;const q=normalise(raw);if(!q)return;
    input.value=raw.trim();title.textContent=q;status.textContent="Searching dictionary…";
    defs.replaceChildren();suggestions.replaceChildren();
    const letter=/^[a-z]/.test(q)?q[0]:"_";
    try{
      const data=await load(letter);
-     const entry=data[q];
+     if(request!==latest)return;
+     const entry=Object.prototype.hasOwnProperty.call(data,q)?data[q]:null;
      if(entry){
        const senses=Array.isArray(entry.senses)?entry.senses:[];
        status.textContent=senses.length+" meaning"+(senses.length===1?"":"s")+" found.";
+       if(entry.source==="Brainy Elephant")add("small","Source: Brainy Elephant",defs);
        for(const item of senses){
          const block=document.createElement("div");block.className="sense";
          add("b",item.part_of_speech||"Meaning",block);
@@ -118,12 +158,12 @@ footer{text-align:center;color:#536079;font-size:13px;padding:20px}
          defs.appendChild(block);
        }
      } else {
-       status.textContent="No exact entry found. Try another spelling or a suggestion.";
-       const keys=Object.keys(data).filter(w=>w.startsWith(q)).slice(0,15);
-       if(keys.length){add("h3","Similar starting words",defs);
+       const keys=suggest(data,q);
+       status.textContent=keys.length?"No exact entry. Select a similar word below.":"We don’t have an entry for this yet. Try a shorter word or check the spelling.";
+       if(keys.length){add("h3","Did you mean?",defs);
          for(const word of keys){const b=add("button",word,suggestions);b.type="button";b.addEventListener("click",()=>lookup(word));}}
      }
-   }catch(err){status.textContent=err.message||"Unable to load the dictionary."; }
+   }catch(err){if(request!==latest)return;status.textContent=err.message||"Unable to load the dictionary."; }
  }
  form.addEventListener("submit",e=>{e.preventDefault();lookup(input.value);});
  const params=new URLSearchParams(location.search);
