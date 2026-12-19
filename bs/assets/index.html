@@ -1,0 +1,55 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>BS Meter · Brainy Elephant</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#2a4051,#0b131c 80%);color:#fff9e8;font:16px system-ui;min-height:100vh;padding:20px 14px}main{max-width:470px;margin:auto}header,nav,section{display:flex;align-items:center;justify-content:space-between;gap:10px}header,small,b,label{font: bold 12px monospace;letter-spacing:1.5px}h1{font:italic 1000 46px Arial;letter-spacing:-3px;margin:14px 0}h1 span{color:#ffb343}button,input{font:inherit;border:none;border-radius:12px;padding:14px;min-width:0}button{background:#304356;color:inherit;cursor:pointer;font-weight:700}button:active{transform:translateY(2px)}button:hover{filter:brightness(1.13)}header button,#reset{font:13px system-ui;padding:9px 12px}article{background:linear-gradient(#fff6dc,#e8dfc8);color:#172431;border:6px solid #080f17;box-shadow:0 0 0 2px #536575, inset 0 5px 15px #69421240,0 12px 26px #0005;border-radius:23px;text-align:center;padding:6px 0 17px;overflow:hidden}svg{display:block;width:100%}#arm{transform-origin:210px 194px;transform:rotate(-75deg);transition:transform .48s cubic-bezier(.2,1.45,.42,1)}#score{font:900 44px monospace;display:block;margin-top:-10px}#rating{font:900 22px Arial;text-transform:uppercase}article.hot{background:#b92521;color:white;box-shadow:0 0 28px #ff5737}article.hot svg{background:#ffdbab;border-radius:14px;margin-bottom:11px}p{text-align:center;min-height:42px;color:#ffcb77;margin:17px 0 5px;font-weight:600}nav button,input{flex:1}#demo{background:#ffba52;color:#142231}#mic.on{background:#c13631}form{display:flex;gap:7px;margin:12px 0 20px}input{background:#101d29;color:white;border:1px solid #516476}section{border-top:1px solid #405060;padding:12px 0}footer,details{color:#b7c6d0;font-size:13px;line-height:1.55}details{margin:8px 0 14px}summary{cursor:pointer}label{letter-spacing:0}output{font-weight:900;color:#ffbc52}
+</style>
+<main><header>BRAINY ELEPHANT <button id=sound>Bell on</button></header>
+<section style="border:none;padding:0"><h1>BS <span>METER</span></h1><b>OVERLOADS <output id=count>0</output></b></section>
+<article id=face><svg viewBox="0 0 420 220" aria-label="BS meter dial"><g id=scale></g><g id=arm><path d="M210 18L216 209H204Z" fill="#c62924" stroke="#681b17"/></g><circle cx="210" cy="194" r="15" fill="#172431"/><circle cx="210" cy="194" r="6" fill="#89949b"/></svg><strong id=score>0%</strong><div id=rating aria-live=polite>Sounds legit</div></article>
+<p id=message>Try the demo or type “Trust me…”</p>
+<nav><button id=demo>▶ Run demo</button><button id=mic>Say a phrase</button></nav>
+<form><input id=phrase aria-label="Phrase to test" placeholder="Like, honestly, basically…" maxlength=300 required><button>Test</button></form>
+<section><label><input type=checkbox id=buzz checked> Vibration</label><button id=reset>Reset session</button></section>
+<details><summary>Trigger words & microphone privacy</summary>Like, but, what, wat, literally, basically, obviously, honestly, trust me, believe me, to be fair, let me explain, I swear, at the end of the day. Repeats score extra. Use the mic only with everyone’s permission. Android speech recognition may send audio to its provider. Demo and typing work offline. Nothing is saved by this page.</details>
+<footer>For laughs only. This counts phrases and cannot detect lies.</footer></main>
+<script>
+const $=id=>document.getElementById(id),words=['like','but','what','wat','literally','basically','obviously','honestly','trust me','believe me','to be fair','let me explain','i swear','at the end of the day'];
+for(let i=0;i<=50;i++){
+ let a=i*3-75,c=i<17?'#188266':i<33?'#dd9211':'#d83b2b';
+ $('scale').innerHTML+='<g transform="rotate('+a+' 210 194)"><path d="M210 9v14" stroke="'+c+'" stroke-width="9.8"/><path d="M210 26v'+(i%5?6:13)+'" stroke="#1d2938" stroke-width="2"/>'+(i%5?'':'<text x="210" y="57" font-family="monospace" font-weight="bold" font-size="16" text-anchor="middle">'+i*2+'</text>')+'</g>'
+}
+let value=0,n=0,seen=new Set(),ctx,timer,interval,rec,hot=false,audible=true;
+function audio(){try{ctx??=new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch{}}
+function bell(){
+ if($('buzz').checked)Phone.vibrate();
+ if(!ctx||!audible)return;
+ for(let j=0;j<3;j++)[625,934,1276,1690,2548,3441].forEach((hz,k)=>{
+ let o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+j*.39;
+ o.frequency.value=hz+j*1.2;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.125/(1+k*.4),t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+2.2-k*.21);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+2.3)
+ })
+}
+function draw(){
+ $('arm').style.transform='rotate('+(hot?83:value*1.5-75)+'deg)';
+ $('face').classList.toggle('hot',hot);$('score').textContent=value+'%';
+ $('rating').textContent=hot?'BS OVERLOAD!':['Sounds legit','Interesting…','Getting suspicious','Seriously?','Almost there!'][Math.max(0,Math.ceil(value/20)-1)];
+ $('count').textContent=n
+}
+function stopDemo(){clearInterval(interval);$('demo').textContent='▶ Run demo'}
+function clearDial(){clearTimeout(timer);stopDemo();seen.clear();value=0;hot=false;draw()}
+function test(s){
+ if(hot)return;
+ let hits=s.toLowerCase().replace(/[^a-z]+/g,' ').match(new RegExp('\\b('+words.join('|')+')\\b','g'))||[];
+ $('message').textContent=hits.length?'“'+hits.join(' • ')+'”':'No triggers. Very convincing.';
+ for(let w of hits){value+=seen.has(w)?32:w.includes(' ')?26:18;seen.add(w);if(value>=100){hot=true;n++;stopDemo();bell();$('message').textContent='Please allow the speaker time to recover.';timer=setTimeout(()=>{clearDial();$('message').textContent='Ready for another round.'},3200);break}}
+ draw()
+}
+function stop(){if(rec){let old=rec;rec=null;old.abort()}$('mic').textContent='Say a phrase';$('mic').className=''}
+$('demo').onclick=()=>{audio();stop();clearDial();let q=['Honestly','like','basically','like','trust me'];test(q.shift());interval=setInterval(()=>test(q.shift()),720);$('demo').textContent='↻ Restart'};
+document.querySelector('form').onsubmit=e=>{e.preventDefault();audio();stopDemo();test($('phrase').value);$('phrase').value=''};
+$('sound').onclick=()=>{audible=!audible;$('sound').textContent=audible?'Bell on':'Bell off';if(!audible){ctx?.close();ctx=null}else audio()};
+$('reset').onclick=()=>{stop();n=0;clearDial();ctx?.close();ctx=null;$('message').textContent='Fresh start. We believe you.'};
+$('mic').onclick=()=>{
+ if(hot)return;
+ audio();stopDemo();
+ if(confirm('Use Android speech recognition for one phrase? Your speech provider may process audio online. Only continue with everyone’s permission.'))Phone.listen()
+};
+</script></html>
