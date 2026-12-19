@@ -59,7 +59,7 @@ footer{text-align:center;color:#536079;font-size:13px;padding:20px}
 </aside></div>
 <section class="about" aria-labelledby="explore-dictionary"><h2 id="explore-dictionary">Explore word meanings in more detail</h2><p>Browse our <a href="/dictionary/">illustrated selection of 36 English word definitions</a>, including <a href="/dictionary/word/internet/">internet</a> and <a href="/dictionary/word/research/">research</a>. Each entry shows definitions with source credits, and selected entries include clear explanations and examples.</p></section>
 <section class="about"><h2>About this dictionary</h2>
-<p>Brainy Elephant supplies entries marked as such. Other definitions and examples come from Open English WordNet 2025+. The source includes different varieties of English and potentially sensitive vocabulary. Dictionary inclusion does not establish eligibility in a word game.</p>
+<p>Brainy Elephant supplies entries marked as such. Entries marked as adaptations from English Wiktionary contributors were selected and rewritten using <a href="https://kaikki.org/dictionary/English/">Kaikki.org (Wiktextract)</a>. Those adaptations and their new examples are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Remaining definitions and examples come from Open English WordNet 2025+. The source includes different varieties of English and potentially sensitive vocabulary. Dictionary inclusion does not establish eligibility in a word game.</p>
 <p>Dictionary content © Open English WordNet contributors · <a href="https://en-word.net/" target="_blank" rel="noopener">Open English WordNet</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Adapted into searchable alphabetical data files. Searches are performed in your browser rather than sent to Brainy Elephant.</p></section>
 </main><footer>© 2026 Brainy Elephant Ltd · Education with a difference.</footer>
 <script>
@@ -81,6 +81,733 @@ footer{text-align:center;color:#536079;font-size:13px;padding:20px}
  const title=document.getElementById("resultTitle");
  const defs=document.getElementById("definitions");
  const suggestions=document.getElementById("suggestions");
+ // Selected English Wiktionary adaptations via Kaikki.org, CC BY-SA 4.0.
+ const extra={
+ "app": [
+  {
+   "part_of_speech": "noun",
+   "definition": "A computer program for a particular task, especially one used on a phone or tablet."
+  }
+ ],
+ "chatbot": [
+  {
+   "part_of_speech": "noun",
+   "definition": "A program that can have a conversation with someone by text or speech."
+  }
+ ],
+ "selfie": [
+  {
+   "part_of_speech": "noun",
+   "definition": "A photograph you take of yourself, usually with a phone."
+  }
+ ],
+ "blockchain": [
+  {
+   "part_of_speech": "noun",
+   "definition": "A shared digital record in which each new group of records links to the previous one."
+  }
+ ],
+ "cybersecurity": [
+  {
+   "part_of_speech": "noun",
+   "definition": "The protection of computers, networks and information against digital attacks."
+  }
+ ],
+ "livestream": [
+  {
+   "part_of_speech": "noun",
+   "definition": "A broadcast you can watch or listen to online as it happens."
+  },
+  {
+   "part_of_speech": "verb",
+   "definition": "To broadcast an event online as it happens."
+  }
+ ],
+ "because": [
+  {
+   "part_of_speech": "conjunction",
+   "definition": "Introduces the reason for something.",
+   "examples": [
+    "I stayed inside because it was raining."
+   ]
+  }
+ ],
+ "the": [
+  {
+   "part_of_speech": "article",
+   "definition": "Points to a particular person or thing the listener or reader can identify.",
+   "examples": [
+    "Please close the door."
+   ]
+  }
+ ],
+ "of": [
+  {
+   "part_of_speech": "preposition",
+   "definition": "Shows a connection, such as a part belonging to a whole.",
+   "examples": [
+    "The roof of the house is red."
+   ]
+  }
+ ],
+ "and": [
+  {
+   "part_of_speech": "conjunction",
+   "definition": "Joins words or ideas together.",
+   "examples": [
+    "We bought bread and milk."
+   ]
+  }
+ ],
+ "to": [
+  {
+   "part_of_speech": "preposition",
+   "definition": "Shows where someone or something is going.",
+   "examples": [
+    "We walked to school."
+   ]
+  },
+  {
+   "part_of_speech": "infinitive marker",
+   "definition": "Comes before the basic form of a verb.",
+   "examples": [
+    "I want to read."
+   ]
+  }
+ ],
+ "for": [
+  {
+   "part_of_speech": "preposition",
+   "definition": "Shows who will receive something or what it is intended to do.",
+   "examples": [
+    "This letter is for you."
+   ]
+  }
+ ],
+ "that": [
+  {
+   "part_of_speech": "determiner",
+   "definition": "Points to a particular person or thing, often one farther away.",
+   "examples": [
+    "Can you see that tree?"
+   ]
+  },
+  {
+   "part_of_speech": "conjunction",
+   "definition": "Introduces a statement after a verb such as think or say.",
+   "examples": [
+    "I think that we are ready."
+   ]
+  }
+ ],
+ "this": [
+  {
+   "part_of_speech": "determiner",
+   "definition": "Points to someone or something nearby or being discussed.",
+   "examples": [
+    "This chair is comfortable."
+   ]
+  }
+ ],
+ "with": [
+  {
+   "part_of_speech": "preposition",
+   "definition": "Together with someone or using something.",
+   "examples": [
+    "I wrote with a pencil."
+   ]
+  }
+ ],
+ "you": [
+  {
+   "part_of_speech": "pronoun",
+   "definition": "The person or people being addressed."
+  }
+ ],
+ "from": [
+  {
+   "part_of_speech": "preposition",
+   "definition": "Shows where something starts or comes from.",
+   "examples": [
+    "The train from London arrived."
+   ]
+  }
+ ],
+ "your": [
+  {
+   "part_of_speech": "determiner",
+   "definition": "Belonging or relating to the person or people being addressed."
+  }
+ ],
+ "we": [
+  {
+   "part_of_speech": "pronoun",
+   "definition": "The speaker or writer and at least one other person."
+  }
+ ],
+ "if": [
+  {
+   "part_of_speech": "conjunction",
+   "definition": "Introduces a condition or possibility.",
+   "examples": [
+    "We can go if it stops raining."
+   ]
+  }
+ ],
+ "my": [
+  {
+   "part_of_speech": "determiner",
+   "definition": "Belonging or relating to me."
+  }
+ ],
+ "our": [
+  {
+   "part_of_speech": "determiner",
+   "definition": "Belonging or relating to us."
+  }
+ ],
+ "they": [
+  {
+   "part_of_speech": "pronoun",
+   "definition": "Refers to people or things already mentioned, or to one person whose gender need not be specified."
+  }
+ ],
+ "what": [
+  {
+   "part_of_speech": "pronoun",
+   "definition": "Asks for information about something.",
+   "examples": [
+    "What happened?"
+   ]
+  }
+ ],
+ "which": [
+  {
+   "part_of_speech": "determiner",
+   "definition": "Asks about a choice between possibilities.",
+   "examples": [
+    "Which train goes to York?"
+   ]
+  }
+ ],
+ "their": [
+  {
+   "part_of_speech": "determiner",
+   "definition": "Belonging or relating to them."
+  }
+ ],
+ "his": [
+  {
+   "part_of_speech": "determiner",
+   "definition": "Belonging or relating to him."
+  }
+ ],
+ "when": [
+  {
+   "part_of_speech": "adverb",
+   "definition": "At what time?",
+   "examples": [
+    "When does school start?"
+   ]
+  }
+ ],
+ "would": [
+  {
+   "part_of_speech": "modal verb",
+   "definition": "Describes an imagined result or makes a request more polite.",
+   "examples": [
+    "Would you help me?"
+   ]
+  }
+ ],
+ "how": [
+  {
+   "part_of_speech": "adverb",
+   "definition": "In what way or to what extent?",
+   "examples": [
+    "How did you get here?"
+   ]
+  }
+ ],
+ "these": [
+  {
+   "part_of_speech": "determiner",
+   "definition": "The plural of this, used for nearby things or people.",
+   "examples": [
+    "These books are mine."
+   ]
+  }
+ ],
+ "its": [
+  {
+   "part_of_speech": "determiner",
+   "definition": "Belonging or relating to it.",
+   "examples": [
+    "The bird built its nest."
+   ]
+  }
+ ],
+ "than": [
+  {
+   "part_of_speech": "conjunction",
+   "definition": "Introduces the second part of a comparison.",
+   "examples": [
+    "It is warmer than I expected."
+   ]
+  }
+ ],
+ "into": [
+  {
+   "part_of_speech": "preposition",
+   "definition": "Shows movement from outside to inside.",
+   "examples": [
+    "She stepped into the room."
+   ]
+  }
+ ],
+ "them": [
+  {
+   "part_of_speech": "pronoun",
+   "definition": "The object form of they.",
+   "examples": [
+    "I saw them yesterday."
+   ]
+  }
+ ],
+ "should": [
+  {
+   "part_of_speech": "modal verb",
+   "definition": "Expresses advice or an expectation.",
+   "examples": [
+    "You should take a coat."
+   ]
+  }
+ ],
+ "her": [
+  {
+   "part_of_speech": "pronoun",
+   "definition": "The object form of she.",
+   "examples": [
+    "I called her."
+   ]
+  },
+  {
+   "part_of_speech": "determiner",
+   "definition": "Belonging or relating to her."
+  }
+ ],
+ "where": [
+  {
+   "part_of_speech": "adverb",
+   "definition": "In or to what place?",
+   "examples": [
+    "Where are you going?"
+   ]
+  }
+ ],
+ "she": [
+  {
+   "part_of_speech": "pronoun",
+   "definition": "Refers to a person who uses she and her, or a female animal."
+  }
+ ],
+ "could": [
+  {
+   "part_of_speech": "modal verb",
+   "definition": "Expresses past ability, possibility or a polite request.",
+   "examples": [
+    "I could swim when I was six."
+   ]
+  }
+ ],
+ "those": [
+  {
+   "part_of_speech": "determiner",
+   "definition": "The plural of that, often used for things farther away.",
+   "examples": [
+    "Those hills are beautiful."
+   ]
+  }
+ ],
+ "him": [
+  {
+   "part_of_speech": "pronoun",
+   "definition": "The object form of he.",
+   "examples": [
+    "I saw him at school."
+   ]
+  }
+ ],
+ "without": [
+  {
+   "part_of_speech": "preposition",
+   "definition": "In the absence of someone or something.",
+   "examples": [
+    "I left without my keys."
+   ]
+  }
+ ],
+ "per": [
+  {
+   "part_of_speech": "preposition",
+   "definition": "For each unit.",
+   "examples": [
+    "Tickets cost five pounds per person."
+   ]
+  }
+ ],
+ "since": [
+  {
+   "part_of_speech": "preposition",
+   "definition": "From a particular time until a later time.",
+   "examples": [
+    "We have lived here since June."
+   ]
+  }
+ ],
+ "during": [
+  {
+   "part_of_speech": "preposition",
+   "definition": "At some time within a period or throughout it.",
+   "examples": [
+    "It rained during the night."
+   ]
+  }
+ ],
+ "shall": [
+  {
+   "part_of_speech": "modal verb",
+   "definition": "Used with I or we to offer or suggest something.",
+   "examples": [
+    "Shall we begin?"
+   ]
+  }
+ ],
+ "against": [
+  {
+   "part_of_speech": "preposition",
+   "definition": "In opposition to, or touching and supported by something.",
+   "examples": [
+    "The bike was leaning against the wall."
+   ]
+  }
+ ],
+ "something": [
+  {
+   "part_of_speech": "pronoun",
+   "definition": "A thing that is unknown or left unnamed."
+  }
+ ],
+ "children": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of child.",
+   "base": "child"
+  }
+ ],
+ "mice": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of mouse.",
+   "base": "mouse"
+  }
+ ],
+ "books": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of book.",
+   "base": "book"
+  }
+ ],
+ "women": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of woman.",
+   "base": "woman"
+  }
+ ],
+ "programmes": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of programme.",
+   "base": "programme"
+  }
+ ],
+ "favourites": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of favourite.",
+   "base": "favourite"
+  }
+ ],
+ "centres": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of centre.",
+   "base": "centre"
+  }
+ ],
+ "behaviours": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of behaviour.",
+   "base": "behaviour"
+  }
+ ],
+ "feet": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of foot.",
+   "base": "foot"
+  }
+ ],
+ "houses": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of house.",
+   "base": "house"
+  }
+ ],
+ "cars": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of car.",
+   "base": "car"
+  }
+ ],
+ "cats": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of cat.",
+   "base": "cat"
+  }
+ ],
+ "dogs": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of dog.",
+   "base": "dog"
+  }
+ ],
+ "schools": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of school.",
+   "base": "school"
+  }
+ ],
+ "games": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of game.",
+   "base": "game"
+  }
+ ],
+ "students": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of student.",
+   "base": "student"
+  }
+ ],
+ "questions": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of question.",
+   "base": "question"
+  }
+ ],
+ "answers": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of answer.",
+   "base": "answer"
+  }
+ ],
+ "teachers": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of teacher.",
+   "base": "teacher"
+  }
+ ],
+ "friends": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of friend.",
+   "base": "friend"
+  }
+ ],
+ "families": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of family.",
+   "base": "family"
+  }
+ ],
+ "boxes": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of box.",
+   "base": "box"
+  }
+ ],
+ "babies": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of baby.",
+   "base": "baby"
+  }
+ ],
+ "studies": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of study.",
+   "base": "study"
+  }
+ ],
+ "cities": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of city.",
+   "base": "city"
+  }
+ ],
+ "countries": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of country.",
+   "base": "country"
+  }
+ ],
+ "went": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past tense of go.",
+   "base": "go"
+  }
+ ],
+ "was": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past tense of be.",
+   "base": "be"
+  }
+ ],
+ "were": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past tense of be.",
+   "base": "be"
+  }
+ ],
+ "did": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past tense of do.",
+   "base": "do"
+  }
+ ],
+ "ran": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past tense of run.",
+   "base": "run"
+  }
+ ],
+ "took": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past tense of take.",
+   "base": "take"
+  }
+ ],
+ "gave": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past tense of give.",
+   "base": "give"
+  }
+ ],
+ "came": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past tense of come.",
+   "base": "come"
+  }
+ ],
+ "been": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past participle of be.",
+   "base": "be"
+  }
+ ],
+ "got": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past tense and past participle of get.",
+   "base": "get"
+  }
+ ],
+ "had": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past tense and past participle of have.",
+   "base": "have"
+  }
+ ],
+ "learnt": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past tense and past participle of learn.",
+   "base": "learn"
+  }
+ ],
+ "bought": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past tense and past participle of buy.",
+   "base": "buy"
+  }
+ ],
+ "brought": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past tense and past participle of bring.",
+   "base": "bring"
+  }
+ ],
+ "is": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Third-person singular present of be.",
+   "base": "be"
+  }
+ ],
+ "has": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Third-person singular present of have.",
+   "base": "have"
+  }
+ ],
+ "does": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Third-person singular present of do.",
+   "base": "do"
+  }
+ ],
+ "organising": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Present participle of organise.",
+   "base": "organise"
+  }
+ ]
+};
+ const common=["apple", "banana", "book", "bread", "class", "classroom", "colour", "computer", "council", "dictionary", "education", "elephant", "family", "favourite", "friend", "garden", "government", "house", "internet", "kitchen", "language", "learn", "library", "london", "money", "mother", "night", "office", "orange", "parent", "people", "phone", "question", "read", "restaurant", "school", "science", "shop", "student", "teacher", "train", "travel", "water", "website", "word", "work", "world", "write", "yellow"];
  const cache=new Map();
  async function load(letter){
    if(cache.has(letter))return cache.get(letter);
@@ -96,6 +823,9 @@ footer{text-align:center;color:#536079;font-size:13px;padding:20px}
          {part_of_speech:"noun",definition:"The study of data to find patterns and help people make decisions.",examples:["The team uses analytics to understand how people learn."]},
          {part_of_speech:"noun",definition:"Figures or reports that show how something is used or how well it performs.",examples:["Our website analytics show which pages visitors read most often."]}
        ]};
+     }
+     for(const [word,senses] of Object.entries(extra)){
+       if(word[0]===letter && !Object.hasOwn(data,word))data[word]={source:"Wiktionary",senses};
      }
      return data;
    })();
@@ -134,6 +864,11 @@ footer{text-align:center;color:#536079;font-size:13px;padding:20px}
        if(score<=limit)matches.push([word,score]);
      }
    }
+   if(q.length>=4 && q.length<=64){
+     for(const word of [...common,...Object.keys(extra),"analytics"]){
+       if(word[0]!==q[0] && closeMatch(q,word,1)===1)matches.push([word,1]);
+     }
+   }
    return matches.sort(([a,x],[b,y])=>x-y||a.length-b.length||a.localeCompare(b,"en")).slice(0,15).map(([word])=>word);
  }
  let latest=0;
@@ -150,11 +885,23 @@ footer{text-align:center;color:#536079;font-size:13px;padding:20px}
        const senses=Array.isArray(entry.senses)?entry.senses:[];
        status.textContent=senses.length+" meaning"+(senses.length===1?"":"s")+" found.";
        if(entry.source==="Brainy Elephant")add("small","Source: Brainy Elephant",defs);
+       if(entry.source==="Wiktionary"){
+         const credit=add("small","Adapted from ",defs);
+         const origin=add("a","English Wiktionary contributors",credit);
+         origin.href="https://en.wiktionary.org/wiki/"+encodeURIComponent(q)+"#English";
+         origin.rel="noreferrer";
+         add("a"," · CC BY-SA 4.0",credit).href="https://creativecommons.org/licenses/by-sa/4.0/";
+       }
        for(const item of senses){
          const block=document.createElement("div");block.className="sense";
          add("b",item.part_of_speech||"Meaning",block);
          add("p",item.definition||"",block);
          for(const ex of (item.examples||[]).slice(0,2)){add("p",ex,block,"example");}
+         if(item.base){
+           const button=add("button","Look up "+item.base,block);
+           button.type="button";
+           button.addEventListener("click",()=>lookup(item.base));
+         }
          defs.appendChild(block);
        }
      } else {
