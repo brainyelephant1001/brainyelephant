@@ -808,6 +808,152 @@ footer{text-align:center;color:#536079;font-size:13px;padding:20px}
  ]
 };
  const common=["apple", "banana", "book", "bread", "class", "classroom", "colour", "computer", "council", "dictionary", "education", "elephant", "family", "favourite", "friend", "garden", "government", "house", "internet", "kitchen", "language", "learn", "library", "london", "money", "mother", "night", "office", "orange", "parent", "people", "phone", "question", "read", "restaurant", "school", "science", "shop", "student", "teacher", "train", "travel", "water", "website", "word", "work", "world", "write", "yellow"];
+ // Reviewed noun forms. Only expand known bases, never guess from a query.
+ const endings = {
+  "s": "abstract academic accident accommodation account achievement acid acquisition action activist actor adapter addition adjustment administrator admission adult advance advantage adventure advertisement advertiser advisor affiliate age agent agreement aim airline airport album alert algorithm alternative amendment amount analyst angel animal announcement antique apartment appeal appliance applicant application appointment appropriation architect area argument arrangement arrival article artist aspect assessment assignment assist associate association assumption athlete attachment attack attempt attitude attorney attraction attribute auction author auto automobile award background bag ball band banner bargain barrier basket bath bathroom bean bear bed bedroom beginner being belief belt benefit bestseller beverage bid bike bill bird bit blade block blog blogger boat bond booking bookmark boot border bottle boy bra bracelet brand break breed brochure broker brother browser buck budget bug build builder building button buyer byte cabinet cable cake calculation calculator calendar call cam camcorder camera camp campaign candidate candle cap career carrier cartoon cartridge case cashier casino catalog cause cell cent center certificate chair challenge champion championship chance change chapter character characteristic charge charger charm chart check cheer chemical chick choice chronicle cigarette circle circuit citation citizen claim click client clinic clip close cloud club cluster code coin colleague collectable collectible collection collector college column columnist combination combine comic command comment commission commissioner commitment committee comparison competition competitor complaint complication component compound computer concentration concept concern concert conclusion condo conference configuration conflict connection connector consequence consideration console constraint consultant consumer contact container contest contract contractor contribution contributor control controller convention conversation cookie coordinate copyright corner corporation costume cottage council count counter couple coupon course court cover craft creation creature crime critic crop cruise culture cup curve customer cut cycle database date daughter deal dealer death decade decision defect definition degree delay demand dentist department deposit description design designer desktop destination developer development diamond difference dimension direction director disc discipline disclaimer discount discussion disease disk disorder display dispute distance distribution distributor district division doc doctor document doll dollar domain donation donor door draw drawing dream drink drive driver drop drug drum dvd eagle ear earring edge edition editor editorial educator effort election email emission emotion employee employer end engine engineer enhancement enterprise entrepreneur environment episode equation error essay essential estate estimate euro evaluation event exam examination example exception exchange executive exercise exhibit exhibition expectation expenditure expense experience experiment expert export expression extension extra fabric face fact factor failure fan faq fare farm farmer father favor favorite fear feature fee feed female festival fighter figure file film filter final finger fire firm fit fixture flag flasher flight floor florist flow flower folder font food force forecast forest form format forum foundation fragrance frame fruit function future gadget gain gap garden gene generation generator genre giant gift girl glove goal god government grade graduate gram grant graph greeting group guarantee guard guest guide guideline guitar gun guy habit handbag handle hat hazard head header headline hearing herb highlight highway hill hint hit hold holder hole holiday home honor hope horse hospital host hostel hotel household hundred icon idea illustration image immigrant impact implication import improvement incentive incident increase indicator individual infant infection influence ingredient initiative inn innovation input insect insight inspection installation instance institute institution instructor instrument interaction interest interface interval intervention interview investigation investigator investment investor invitation island issue item jacket jet job join joke journal journalist key keyboard kid kill kilometer kind king kit knight lab label lake lamp land landscape lane language laptop lawyer layer lead learner lecture legend lender lense lesson level license light like limit limitation limousine line lion lip list listing loan location lock log look loop love lover lyric machine magazine mail make maker male manager manual manufacturer map marker market mat material matter meal measure measurement mechanism medication medicine meet meeting member menu merchant message metal meter method metre mile million mind mine mineral minister mirror mission mistake mobile mode model modem moderator modification module molecule mom moment monitor monster month mortgage motel mother motor motorcycle mount mountain move movement mover movie mpeg muscle museum musician nail nation negotiation neighbor network newsletter newspaper night node nomination note notebook notice notification novel nurse oak object objective obligation observation occupation offer offering office officer official oil omission open opening operator opinion opponent option order organisation organism organization origin outcome outlet output owner pack package packet pad page painting pair panel paperback paragraph parameter parent participant particle partner partnership passenger password patent path patient pattern payment pda pea peer pen pension performance period peripheral permission permit person perspective pet pharmaceutical phase phone photo photograph photographer phrase physician pic pick picture piece pill pin pipe pirate pixel place plain plan plane planet planner plant plastic plate platform play player plot pocket podcast poem point politician pool population port portion portrait position post postcard poster posting pound power practice practitioner prayer prediction preference present presentation preview price principle print printer prisoner privilege prize problem procedure processor producer product production professional profile program programmer project projector promise promotion proposal prospect protein protocol provider province pub publication publisher pump pupil purchase purpose puzzle qualification quotation quote race rack radio raise range ranger rank ranking rat rating ratio ray reaction read reader reading realtor reason rebate receiver receptor recipe recipient recommendation record recorder recording reduction reference referral reflection reform refugee region regulation relationship relative release religion remark rental repair report reporter representation representative reprint request requirement researcher reservation resident resolution resort resource respondent response restaurant restriction result resume retailer return revenue review revision reward ride rider right risk river robot rock role roll roommate rose round route router routine row rug rule run saint sample save scale scanner scenario scene schedule scheme scholar scholarship science scientist screen script sea season second secret section sector seed seeker segment selection seminar senator senior sensor sentence sequence server set setting shadow shape share shareholder sheet ship shipment shirt shop shopper shortcut shot show shower showtime side sign signal signature simulation sister site situation size skill skin skirt slide slot sock soldier solution son song sort soul sound source space speaker special specialist specific specification speed sponsor sport spring stage stakeholder stamp stand standard standing star start state statement statute stick sticker stone store stream street strength strike strip structure studio style subject submission subscriber subscription substance suggestion suit suite supervisor supplement supplier supporter surface surgeon survey survivor symbol symptom system tab table tablet tag tale tank tape target task team technique television temperature template terminal terrorist test testimonial text textbook textile theater theme thought thousand threat throw thumb thumbnail ticket tie tile tip tire titan title tone tool topic total tournament tower town toy track trade trademark tradition trail trailer train trainer transcript transfer translation travel traveler treasure treatment tree trend trial tribe trick trip truck trust trustee tube tune turn tutorial type union unit update upgrade url use user vacation valve variable variation vegetable vehicle vendor venture venue version vessel veteran victim video view villa village violation visit visitor vitamin vocal voice volume volunteer vote voter walk wall wallpaper want war warning warrior wave weapon webcam webmaster website wedding week weekend weight wheel win wind wine winner wire worker workshop world writer yard yield zone",
+  "ies": "ability accessory activity agency antibody battery biography body boundary capability category celebrity century commodity community company copy county currency dictionary difficulty directory disability duty economy enemy enquiry entity entry facility fishery frequency gallery hobby industry injury inquiry laboratory lady library memory ministry obituary opportunity party penalty pharmacy policy possibility priority property quality quantity query remedy reply responsibility salary society specialty spy story strategy subsidiary summary supply technology territory theory university utility vacancy variety warranty",
+  "es": "address approach beach branch business church class coach dish dress fix inch index launch match pass patch process reach search speech switch tax watch wish witness"
+};
+ const originals = {
+  "until": {
+    "part_of_speech": "preposition",
+    "definition": "Up to a particular time.",
+    "examples": [
+      "The library stays open until six."
+    ]
+  },
+  "whether": {
+    "part_of_speech": "conjunction",
+    "definition": "Introduces a choice or a question that has no definite answer yet.",
+    "examples": [
+      "I wonder whether the bus will be late."
+    ]
+  },
+  "although": {
+    "part_of_speech": "conjunction",
+    "definition": "Introduces a fact that makes the next statement surprising.",
+    "examples": [
+      "Although it was cold, we went swimming."
+    ]
+  },
+  "among": {
+    "part_of_speech": "preposition",
+    "definition": "In a group or surrounded by several things.",
+    "examples": [
+      "I found my keys among the papers."
+    ]
+  },
+  "via": {
+    "part_of_speech": "preposition",
+    "definition": "By way of a place or by using a particular method.",
+    "examples": [
+      "We travelled to Leeds via York."
+    ]
+  },
+  "anything": {
+    "part_of_speech": "pronoun",
+    "definition": "Any thing at all, without specifying which one.",
+    "examples": [
+      "Did you hear anything?"
+    ]
+  },
+  "anyone": {
+    "part_of_speech": "pronoun",
+    "definition": "Any person at all.",
+    "examples": [
+      "Anyone can join the library."
+    ]
+  },
+  "everyone": {
+    "part_of_speech": "pronoun",
+    "definition": "Every person in a group.",
+    "examples": [
+      "Everyone arrived on time."
+    ]
+  },
+  "login": {
+    "part_of_speech": "noun",
+    "definition": "The act of entering a computer account, or the details used to gain access.",
+    "examples": []
+  },
+  "media": {
+    "part_of_speech": "noun",
+    "definition": "Ways of sharing news and information with the public, such as radio, newspapers and websites.",
+    "examples": []
+  },
+  "including": {
+    "part_of_speech": "preposition",
+    "definition": "Used to name one or more members of a larger group.",
+    "examples": [
+      "Six people came, including my sister."
+    ]
+  },
+  "upon": {
+    "part_of_speech": "preposition",
+    "definition": "A more formal way of saying on.",
+    "examples": [
+      "She placed the letter upon the table."
+    ]
+  },
+  "else": {
+    "part_of_speech": "adverb",
+    "definition": "In addition, or as an alternative.",
+    "examples": [
+      "What else do we need?"
+    ]
+  },
+  "provided": {
+    "part_of_speech": "conjunction",
+    "definition": "Only if a particular condition is met.",
+    "examples": [
+      "You can borrow it provided you bring it back."
+    ]
+  },
+  "pdf": {
+    "part_of_speech": "noun",
+    "definition": "A file format that keeps a document’s layout consistent across devices. PDF stands for Portable Document Format.",
+    "examples": []
+  },
+  "rss": {
+    "part_of_speech": "noun",
+    "definition": "A format that lets a reader app collect updates from websites you follow.",
+    "examples": []
+  },
+  "xml": {
+    "part_of_speech": "noun",
+    "definition": "A way of marking up information with named tags so that software can read its structure.",
+    "examples": []
+  },
+  "hosting": {
+    "part_of_speech": "noun",
+    "definition": "Providing space and services on a computer so that a website can be reached online.",
+    "examples": []
+  },
+  "updated": {
+    "part_of_speech": "adjective",
+    "definition": "Changed to include newer information.",
+    "examples": [
+      "We received an updated timetable."
+    ]
+  }
+};
+ function supplement(letter,data){
+   for(const [word,sense] of Object.entries(originals)){
+     if(word[0]===letter && !Object.hasOwn(data,word))
+       data[word]={source:"Brainy Elephant",senses:[sense]};
+   }
+   for(const [suffix,words] of Object.entries(endings)){
+     for(const base of words.split(" ")){
+       if(base[0]!==letter)continue;
+       const word=(suffix==="ies"?base.slice(0,-1):base)+suffix;
+       if(Object.hasOwn(data,word))continue;
+       const nouns=data[base]?.senses?.filter(s=>s.part_of_speech==="n");
+       if(!nouns?.length)continue;
+       data[word]={senses:[{part_of_speech:"Plural noun",definition:"Plural of "+base+".",base},
+         ...nouns.map(s=>({...s,part_of_speech:base+" (noun)"}))]};
+     }
+   }
+ }
  const cache=new Map();
  async function load(letter){
    if(cache.has(letter))return cache.get(letter);
@@ -827,6 +973,7 @@ footer{text-align:center;color:#536079;font-size:13px;padding:20px}
      for(const [word,senses] of Object.entries(extra)){
        if(word[0]===letter && !Object.hasOwn(data,word))data[word]={source:"Wiktionary",senses};
      }
+     supplement(letter,data);
      return data;
    })();
    cache.set(letter,promise);
