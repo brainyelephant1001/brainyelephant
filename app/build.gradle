@@ -2,7 +2,17 @@ plugins { id 'com.android.application' }
 android {
  namespace 'com.brainyelephant.lightyears'
  compileSdk 36
- defaultConfig { applicationId 'com.brainyelephant.lightyears'; minSdk 23; targetSdk 36; versionCode 4; versionName '1.2.1' }
+ defaultConfig { applicationId 'com.brainyelephant.lightyears'; minSdk 23; targetSdk 36; versionCode 5; versionName '1.3' }
+ buildTypes {
+  debug {
+   resValue "string", "ads_app", "ca-app-pub-3940256099942544~3347511713"
+   resValue "string", "banner_unit", "ca-app-pub-3940256099942544/6300978111"
+  }
+  release {
+   resValue "string", "ads_app", "ca-app-pub-8273133369742324~5002801110"
+   resValue "string", "banner_unit", "ca-app-pub-8273133369742324/6936021853"
+  }
+ }
  compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
 }
 dependencies {

@@ -33,6 +33,14 @@ jobs:
           python3 -c 'from PIL import Image; im=Image.open("app/src/main/res/drawable-nodpi/lyl_logo.jpg"); im.load(); print("LYL launcher image verified:", im.size)'
       - name: Compile debug APK and unsigned release bundle
         run: gradle --no-daemon :app:assembleDebug :app:bundleRelease
+      - name: Verify company AdMob IDs in release bundle
+        run: |
+          AAB=app/build/outputs/bundle/release/app-release.aab
+          unzip -tq "$AAB"
+          unzip -p "$AAB" base/resources.pb > "$RUNNER_TEMP/ads.pb"
+          grep -aFq 'ca-app-pub-8273133369742324~5002801110' "$RUNNER_TEMP/ads.pb"
+          grep -aFq 'ca-app-pub-8273133369742324/6936021853' "$RUNNER_TEMP/ads.pb"
+          if grep -aEq '3940256099942544|4929777584795029' "$RUNNER_TEMP/ads.pb"; then exit 1; fi
       - name: Preserve non-publishing test build artifacts
         uses: actions/upload-artifact@v4
         with:

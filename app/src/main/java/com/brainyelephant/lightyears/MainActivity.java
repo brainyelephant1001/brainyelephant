@@ -39,7 +39,6 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
     private static final String PRODUCT_ID = "remove_ads";
     // Brainy Elephant Light Years Learning AdMob banner.
-    private static final String TEST_BANNER_ID = "ca-app-pub-4929777584795029/8795780899";
     private WebView web;
     private LinearLayout layout;
     private AdView banner;
@@ -259,7 +258,7 @@ public class MainActivity extends Activity {
             new Thread(() -> MobileAds.initialize(getApplicationContext(), status -> {})).start();
         }
         banner = new AdView(this);
-        banner.setAdUnitId(TEST_BANNER_ID);
+        banner.setAdUnitId(getString(R.string.banner_unit));
         banner.setAdSize(AdSize.BANNER);
         layout.addView(banner, new LinearLayout.LayoutParams(-1, -2));
         banner.loadAd(new AdRequest.Builder().build());
