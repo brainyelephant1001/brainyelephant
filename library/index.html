@@ -1633,7 +1633,513 @@ footer{text-align:center;color:#536079;font-size:13px;padding:20px}
 "dies":["die",0]};
  const formLabels=["Third-person singular present","Present participle","Past tense and past participle","Past tense","Past participle"];
  Object.assign(originals,{"unless": {"part_of_speech": "conjunction", "definition": "Introduces the one condition that would change a result.", "examples": ["We will walk unless it rains."]}, "yourself": {"part_of_speech": "pronoun", "definition": "Refers back to the person being spoken to.", "examples": ["Did you make this yourself?"]}, "itself": {"part_of_speech": "pronoun", "definition": "Refers back to a thing or animal already mentioned.", "examples": ["The door closed by itself."]}, "themselves": {"part_of_speech": "pronoun", "definition": "Refers back to the people or things doing an action.", "examples": ["They taught themselves to swim."]}, "himself": {"part_of_speech": "pronoun", "definition": "Refers back to a man or boy already mentioned.", "examples": ["He made himself a sandwich."]}, "myself": {"part_of_speech": "pronoun", "definition": "Used when I am both the person doing something and the person affected.", "examples": ["I taught myself to cook."]}, "herself": {"part_of_speech": "pronoun", "definition": "Refers back to a woman or girl already mentioned.", "examples": ["She introduced herself."]}, "ourselves": {"part_of_speech": "pronoun", "definition": "Refers back to the speaker and others in the same group.", "examples": ["We made dinner ourselves."]}, "yourselves": {"part_of_speech": "pronoun", "definition": "Refers back to two or more people being addressed.", "examples": ["Please help yourselves to tea."]}, "whose": {"part_of_speech": "determiner", "definition": "Asks who owns something or who is connected with it.", "examples": ["Whose coat is this?"]}, "whom": {"part_of_speech": "pronoun", "definition": "A formal way to ask which person receives an action.", "examples": ["To whom should I send the letter?"]}, "nor": {"part_of_speech": "conjunction", "definition": "Adds another negative possibility.", "examples": ["Neither Ali nor Jo could come."]}, "towards": {"part_of_speech": "preposition", "definition": "In the direction of someone or something.", "examples": ["We walked towards the station."]}, "toward": {"part_of_speech": "preposition", "definition": "Another spelling of towards, meaning in the direction of something.", "examples": []}, "onto": {"part_of_speech": "preposition", "definition": "Shows movement to a position on a surface.", "examples": ["The cat jumped onto the chair."]}, "regarding": {"part_of_speech": "preposition", "definition": "About a particular subject.", "examples": ["I wrote regarding my application."]}, "concerning": {"part_of_speech": "preposition", "definition": "On the subject of something.", "examples": ["She asked a question concerning the timetable."]}, "others": {"part_of_speech": "pronoun", "definition": "Additional or different people or things.", "examples": ["Some stayed and others left."]}, "username": {"part_of_speech": "noun", "definition": "A name used to identify someone on a computer system or website.", "examples": []}, "keyword": {"part_of_speech": "noun", "definition": "A word or phrase that identifies a topic or helps you search for information.", "examples": []}, "keywords": {"part_of_speech": "noun", "definition": "Words or phrases used to identify topics or find information.", "examples": []}, "sitemap": {"part_of_speech": "noun", "definition": "A list or diagram of the pages on a website that helps people or search engines find them.", "examples": []}, "offline": {"part_of_speech": "adjective", "definition": "Working without a connection to the internet or another network.", "examples": []}, "criteria": {"part_of_speech": "plural noun", "definition": "The standards used to judge something. The singular is criterion.", "examples": []}, "goods": {"part_of_speech": "plural noun", "definition": "Things that people make, buy or sell.", "examples": ["The shop sells household goods."]}, "ads": {"part_of_speech": "plural noun", "definition": "A short form of advertisements.", "examples": []}, "admin": {"part_of_speech": "noun", "definition": "An informal term for administrative work or the person who manages a system.", "examples": []}, "stats": {"part_of_speech": "plural noun", "definition": "An informal word for statistics.", "examples": []}, "usb": {"part_of_speech": "noun", "definition": "A standard for connecting electronic devices to transfer data or supply power.", "examples": []}, "isbn": {"part_of_speech": "noun", "definition": "An International Standard Book Number identifies a particular edition and format of a book.", "examples": []}, "etc": {"part_of_speech": "abbreviation", "definition": "Short for et cetera, meaning and other similar things.", "examples": []}, "ltd": {"part_of_speech": "abbreviation", "definition": "Short for limited, often used at the end of a company name.", "examples": []}, "eg": {"part_of_speech": "abbreviation", "definition": "Often written e.g., meaning for example.", "examples": []}, "networking": {"part_of_speech": "noun", "definition": "Meeting people and building relationships to share professional knowledge or opportunities.", "examples": []}, "permalink": {"part_of_speech": "noun", "definition": "A web address intended to keep pointing to the same page or post.", "examples": []}});
+ const learnerEntries = {
+  "ah": [
+    {
+      "part_of_speech": "exclamation",
+      "definition": "A sound used to show that you suddenly understand something, or feel surprise or relief.",
+      "examples": [
+        "Ah, now I see what you mean!"
+      ]
+    }
+  ],
+  "albeit": [
+    {
+      "part_of_speech": "conjunction",
+      "definition": "Introduces a detail that limits what you have just said. It means although or even though.",
+      "examples": [
+        "We made progress, albeit slowly."
+      ]
+    }
+  ],
+  "amid": [
+    {
+      "part_of_speech": "preposition",
+      "definition": "In the middle of a place, event or situation.",
+      "examples": [
+        "The team arrived amid loud cheers."
+      ]
+    }
+  ],
+  "anybody": [
+    {
+      "part_of_speech": "pronoun",
+      "definition": "Any person, without specifying who.",
+      "examples": [
+        "Has anybody seen my keys?"
+      ]
+    }
+  ],
+  "beside": [
+    {
+      "part_of_speech": "preposition",
+      "definition": "At the side of someone or something.",
+      "examples": [
+        "I sat beside the window."
+      ]
+    }
+  ],
+  "cannot": [
+    {
+      "part_of_speech": "modal verb",
+      "definition": "The full form of can’t. It shows that something is impossible or that someone is unable or not allowed to do something.",
+      "examples": [
+        "I cannot reach the top shelf."
+      ]
+    }
+  ],
+  "decision-making": [
+    {
+      "part_of_speech": "noun",
+      "definition": "The process of considering choices and deciding what to do.",
+      "examples": [
+        "The school involves pupils in decision-making."
+      ]
+    }
+  ],
+  "everybody": [
+    {
+      "part_of_speech": "pronoun",
+      "definition": "Every person in a group. It takes a singular verb.",
+      "examples": [
+        "Everybody is ready to leave."
+      ]
+    }
+  ],
+  "film-maker": [
+    {
+      "part_of_speech": "noun",
+      "definition": "Someone who makes films, especially by directing or producing them.",
+      "examples": [
+        "The film-maker interviewed local residents."
+      ]
+    }
+  ],
+  "fundraising": [
+    {
+      "part_of_speech": "noun",
+      "definition": "The work of collecting money for a cause or project.",
+      "examples": [
+        "Our fundraising paid for a new playground."
+      ]
+    }
+  ],
+  "hers": [
+    {
+      "part_of_speech": "possessive pronoun",
+      "definition": "The one or ones belonging to her.",
+      "examples": [
+        "My coat is black and hers is blue."
+      ]
+    }
+  ],
+  "hey": [
+    {
+      "part_of_speech": "exclamation",
+      "definition": "An informal way to greet someone or get their attention.",
+      "examples": [
+        "Hey, you dropped your ticket!"
+      ]
+    }
+  ],
+  "high-profile": [
+    {
+      "part_of_speech": "adjective",
+      "definition": "Attracting a great deal of public attention.",
+      "examples": [
+        "It was a high-profile court case."
+      ]
+    }
+  ],
+  "line-up": [
+    {
+      "part_of_speech": "noun",
+      "definition": "The people or acts chosen to take part in a match, show or event.",
+      "examples": [
+        "The festival announced its line-up yesterday."
+      ]
+    }
+  ],
+  "non-profit": [
+    {
+      "part_of_speech": "adjective",
+      "definition": "Describes an organisation that uses surplus income to support its aims instead of paying it to owners.",
+      "examples": [
+        "A non-profit group runs the garden."
+      ]
+    }
+  ],
+  "ought": [
+    {
+      "part_of_speech": "modal verb",
+      "definition": "Used with to when giving advice or saying what is likely or right.",
+      "examples": [
+        "You ought to take a break."
+      ]
+    }
+  ],
+  "ours": [
+    {
+      "part_of_speech": "possessive pronoun",
+      "definition": "The one or ones belonging to us.",
+      "examples": [
+        "The table by the door is ours."
+      ]
+    }
+  ],
+  "set-up": [
+    {
+      "part_of_speech": "noun",
+      "definition": "The way something is organised or arranged.",
+      "examples": [
+        "Our new office set-up gives everyone more space."
+      ]
+    }
+  ],
+  "start-up": [
+    {
+      "part_of_speech": "noun",
+      "definition": "A business that has recently begun operating.",
+      "examples": [
+        "She works for a small technology start-up."
+      ]
+    },
+    {
+      "part_of_speech": "adjective",
+      "definition": "Connected with the first stage of a business or project.",
+      "examples": [
+        "They borrowed money to cover start-up costs."
+      ]
+    }
+  ],
+  "theirs": [
+    {
+      "part_of_speech": "possessive pronoun",
+      "definition": "The one or ones belonging to them.",
+      "examples": [
+        "Our train leaves before theirs."
+      ]
+    }
+  ],
+  "trafficking": [
+    {
+      "part_of_speech": "noun",
+      "definition": "Illegally trading goods or recruiting, moving or controlling people to exploit them.",
+      "examples": [
+        "The police investigated the trafficking of stolen art."
+      ]
+    }
+  ],
+  "trans": [
+    {
+      "part_of_speech": "adjective",
+      "definition": "Short for transgender. Describes someone whose gender differs from the sex they were assigned at birth.",
+      "examples": [
+        "The group offers support to trans people."
+      ]
+    }
+  ],
+  "versus": [
+    {
+      "part_of_speech": "preposition",
+      "definition": "Used between opponents in a contest or between options being compared.",
+      "examples": [
+        "Tonight’s match is Wales versus Scotland."
+      ]
+    }
+  ],
+  "whenever": [
+    {
+      "part_of_speech": "conjunction",
+      "definition": "At any time that something happens, or every time it happens.",
+      "examples": [
+        "Call whenever you need help."
+      ]
+    }
+  ],
+  "whereas": [
+    {
+      "part_of_speech": "conjunction",
+      "definition": "Introduces a difference between two facts or situations.",
+      "examples": [
+        "I walk to work, whereas my brother takes the bus."
+      ]
+    }
+  ],
+  "whilst": [
+    {
+      "part_of_speech": "conjunction",
+      "definition": "Another word for while, often used in British English to mean during the time that.",
+      "examples": [
+        "I listened to music whilst I cooked."
+      ]
+    }
+  ],
+  "whoever": [
+    {
+      "part_of_speech": "pronoun",
+      "definition": "Any person who, regardless of who that person is.",
+      "examples": [
+        "Whoever finishes first can choose the music."
+      ]
+    }
+  ],
+  "yours": [
+    {
+      "part_of_speech": "possessive pronoun",
+      "definition": "The one or ones belonging to you.",
+      "examples": [
+        "Is this umbrella yours?"
+      ]
+    }
+  ],
+  "answerphone": [
+    {
+      "part_of_speech": "noun",
+      "definition": "A device or service that records a message when nobody answers a call.",
+      "examples": [
+        "I left a message on the answerphone."
+      ]
+    }
+  ],
+  "cashpoint": [
+    {
+      "part_of_speech": "noun",
+      "definition": "A machine that lets you take money out of a bank account using a card or another form of identification.",
+      "examples": [
+        "There is a cashpoint outside the station."
+      ]
+    }
+  ],
+  "guest-house": [
+    {
+      "part_of_speech": "noun",
+      "definition": "A small place where visitors pay to stay overnight, often with breakfast included.",
+      "examples": [
+        "We stayed in a guest-house near the sea."
+      ]
+    }
+  ],
+  "hairdryer": [
+    {
+      "part_of_speech": "noun",
+      "definition": "An electrical device that blows air to dry your hair.",
+      "examples": [
+        "I used the hairdryer after my swim."
+      ]
+    }
+  ],
+  "handlebars": [
+    {
+      "part_of_speech": "plural noun",
+      "definition": "The bar and grips you hold to steer a bicycle or motorbike.",
+      "examples": [
+        "Keep both hands on the handlebars."
+      ]
+    }
+  ],
+  "headphones": [
+    {
+      "part_of_speech": "plural noun",
+      "definition": "A pair of small speakers worn over or in your ears for private listening.",
+      "examples": [
+        "I put on my headphones to listen to the lesson."
+      ]
+    }
+  ],
+  "headteacher": [
+    {
+      "part_of_speech": "noun",
+      "definition": "The person in charge of a school.",
+      "examples": [
+        "The headteacher welcomed the new pupils."
+      ]
+    }
+  ],
+  "hoodie": [
+    {
+      "part_of_speech": "noun",
+      "definition": "A casual top with a hood, usually made of thick, soft material.",
+      "examples": [
+        "I wore a hoodie under my coat."
+      ]
+    }
+  ],
+  "motor-racing": [
+    {
+      "part_of_speech": "noun",
+      "definition": "A sport in which drivers compete to see who can drive a vehicle around a course fastest.",
+      "examples": [
+        "He became interested in motor-racing as a child."
+      ]
+    }
+  ],
+  "noticeboard": [
+    {
+      "part_of_speech": "noun",
+      "definition": "A board where people put messages and announcements for others to read.",
+      "examples": [
+        "The timetable is on the noticeboard."
+      ]
+    }
+  ],
+  "pence": [
+    {
+      "part_of_speech": "plural noun",
+      "definition": "The plural of penny used for an amount of money. In the UK, one hundred pence make one pound.",
+      "examples": [
+        "The apple cost thirty pence."
+      ]
+    }
+  ],
+  "penfriend": [
+    {
+      "part_of_speech": "noun",
+      "definition": "Someone you get to know by exchanging letters or messages.",
+      "examples": [
+        "My penfriend writes to me in English."
+      ]
+    }
+  ],
+  "pyjamas": [
+    {
+      "part_of_speech": "plural noun",
+      "definition": "A top and trousers or shorts worn together for sleeping.",
+      "examples": [
+        "I changed into my pyjamas before bed."
+      ]
+    }
+  ],
+  "refreshments": [
+    {
+      "part_of_speech": "plural noun",
+      "definition": "Drinks and small amounts of food offered during a break or at an event.",
+      "examples": [
+        "Refreshments will be available after the talk."
+      ]
+    }
+  ],
+  "second-hand": [
+    {
+      "part_of_speech": "adjective",
+      "definition": "Previously owned or used by someone else.",
+      "examples": [
+        "I bought a second-hand bicycle."
+      ]
+    },
+    {
+      "part_of_speech": "adverb",
+      "definition": "From a previous owner or through another person.",
+      "examples": [
+        "We bought the sofa second-hand."
+      ]
+    }
+  ],
+  "table-cloth": [
+    {
+      "part_of_speech": "noun",
+      "definition": "A piece of fabric laid over a table to protect or decorate it. Usually written tablecloth.",
+      "examples": [
+        "We spread a clean table-cloth over the table."
+      ]
+    }
+  ],
+  "tracksuit": [
+    {
+      "part_of_speech": "noun",
+      "definition": "A matching sports jacket or top and trousers worn for exercise or relaxation.",
+      "examples": [
+        "She wore a tracksuit to training."
+      ]
+    }
+  ],
+  "windsurfing": [
+    {
+      "part_of_speech": "noun",
+      "definition": "A water sport in which you stand on a board and steer it with a sail.",
+      "examples": [
+        "We went windsurfing on the lake."
+      ]
+    }
+  ],
+  "decarbonisation": [
+    {
+      "part_of_speech": "noun",
+      "definition": "The process of reducing carbon dioxide emissions from an activity or economy.",
+      "examples": [
+        "Replacing coal with wind power can help with decarbonisation."
+      ]
+    }
+  ],
+  "greenwashing": [
+    {
+      "part_of_speech": "noun",
+      "definition": "Giving a misleading impression that a product or organisation is environmentally friendly.",
+      "examples": [
+        "The advert drew complaints about greenwashing."
+      ]
+    }
+  ],
+  "neurodiversity": [
+    {
+      "part_of_speech": "noun",
+      "definition": "The natural variety in how people think, learn and process information.",
+      "examples": [
+        "The course explores neurodiversity in the workplace."
+      ]
+    }
+  ],
+  "upskilling": [
+    {
+      "part_of_speech": "noun",
+      "definition": "Learning additional skills to improve how you do a job or prepare for a new role.",
+      "examples": [
+        "The company pays for staff upskilling."
+      ]
+    }
+  ],
+  "digital literacy": [
+    {
+      "part_of_speech": "noun",
+      "definition": "The ability to find, judge, create and share information using digital tools.",
+      "examples": [
+        "Checking whether a website is trustworthy is part of digital literacy."
+      ]
+    }
+  ],
+  "food insecurity": [
+    {
+      "part_of_speech": "noun",
+      "definition": "A lack of reliable access to enough nutritious food.",
+      "examples": [
+        "Families facing food insecurity may have to skip meals."
+      ]
+    }
+  ],
+  "circular economy": [
+    {
+      "part_of_speech": "noun",
+      "definition": "An economic system that reduces waste by keeping products and materials in use through repair, reuse and recycling.",
+      "examples": [
+        "Repair cafés help build a circular economy."
+      ]
+    }
+  ],
+  "carbon footprint": [
+    {
+      "part_of_speech": "noun",
+      "definition": "The total greenhouse gas emissions linked to a person, product or activity.",
+      "examples": [
+        "Taking the train reduced the carbon footprint of our journey."
+      ]
+    }
+  ]
+};
  function supplement(letter,data){
+   for(const [word,senses] of Object.entries(learnerEntries)){
+     if(word[0]===letter && !Object.hasOwn(data,word))
+       data[word]={source:"Brainy Elephant",senses};
+   }
    for(const [word,sense] of Object.entries(originals)){
      if(word[0]===letter && !Object.hasOwn(data,word))
        data[word]={source:"Brainy Elephant",senses:[sense]};
