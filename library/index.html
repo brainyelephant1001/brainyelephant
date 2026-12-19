@@ -52,14 +52,14 @@ footer{text-align:center;color:#536079;font-size:13px;padding:20px}
 <div class="search-box"><input id="query" maxlength="100" autocomplete="off" placeholder="For example: colour" required><button type="submit">Search</button></div></form>
 </section>
 <div class="layout"><section class="result" aria-live="polite">
-<h2 id="resultTitle">Dictionary search</h2><p id="status" role="status">Enter a word or phrase to begin.</p><div id="definitions"></div><div class="suggestions" id="suggestions" aria-label="Similar starting words"></div>
+<h2 id="resultTitle">Dictionary search</h2><p id="status" role="status">Enter a word or phrase to begin.</p><div id="definitions"></div><div class="suggestions" id="suggestions" aria-label="Suggested entries"></div>
 </section>
 <aside class="aside-panel" aria-label="Related educational promotion">
 <p class="ad-label">Advertisement · Brainy Elephant family</p><div class="promo-title" id="promoTitle"></div><p class="promo-copy" id="promoCopy"></p><a class="promo-link" id="promoLink" href="/">Explore</a>
 </aside></div>
 <section class="about" aria-labelledby="explore-dictionary"><h2 id="explore-dictionary">Explore word meanings in more detail</h2><p>Browse our <a href="/dictionary/">illustrated selection of 36 English word definitions</a>, including <a href="/dictionary/word/internet/">internet</a> and <a href="/dictionary/word/research/">research</a>. Each entry shows definitions with source credits, and selected entries include clear explanations and examples.</p></section>
 <section class="about"><h2>About this dictionary</h2>
-<p>Definitions and examples come from Open English WordNet 2025+. The source includes different varieties of English and potentially sensitive vocabulary. Dictionary inclusion does not establish eligibility in a word game.</p>
+<p>Brainy Elephant supplies entries marked as such. Entries marked as adaptations from English Wiktionary contributors were selected and rewritten using <a href="https://kaikki.org/dictionary/English/">Kaikki.org (Wiktextract)</a>. Those adaptations and their new examples are available under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Remaining definitions and examples come from Open English WordNet 2025+. The source includes different varieties of English and potentially sensitive vocabulary. Dictionary inclusion does not establish eligibility in a word game.</p>
 <p>Dictionary content © Open English WordNet contributors · <a href="https://en-word.net/" target="_blank" rel="noopener">Open English WordNet</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Adapted into searchable alphabetical data files. Searches are performed in your browser rather than sent to Brainy Elephant.</p></section>
 </main><footer>© 2026 Brainy Elephant Ltd · Education with a difference.</footer>
 <script>
@@ -81,6 +81,2088 @@ footer{text-align:center;color:#536079;font-size:13px;padding:20px}
  const title=document.getElementById("resultTitle");
  const defs=document.getElementById("definitions");
  const suggestions=document.getElementById("suggestions");
+ // Selected English Wiktionary adaptations via Kaikki.org, CC BY-SA 4.0.
+ const extra={
+ "app": [
+  {
+   "part_of_speech": "noun",
+   "definition": "A computer program for a particular task, especially one used on a phone or tablet."
+  }
+ ],
+ "chatbot": [
+  {
+   "part_of_speech": "noun",
+   "definition": "A program that can have a conversation with someone by text or speech."
+  }
+ ],
+ "selfie": [
+  {
+   "part_of_speech": "noun",
+   "definition": "A photograph you take of yourself, usually with a phone."
+  }
+ ],
+ "blockchain": [
+  {
+   "part_of_speech": "noun",
+   "definition": "A shared digital record in which each new group of records links to the previous one."
+  }
+ ],
+ "cybersecurity": [
+  {
+   "part_of_speech": "noun",
+   "definition": "The protection of computers, networks and information against digital attacks."
+  }
+ ],
+ "livestream": [
+  {
+   "part_of_speech": "noun",
+   "definition": "A broadcast you can watch or listen to online as it happens."
+  },
+  {
+   "part_of_speech": "verb",
+   "definition": "To broadcast an event online as it happens."
+  }
+ ],
+ "because": [
+  {
+   "part_of_speech": "conjunction",
+   "definition": "Introduces the reason for something.",
+   "examples": [
+    "I stayed inside because it was raining."
+   ]
+  }
+ ],
+ "the": [
+  {
+   "part_of_speech": "article",
+   "definition": "Points to a particular person or thing the listener or reader can identify.",
+   "examples": [
+    "Please close the door."
+   ]
+  }
+ ],
+ "of": [
+  {
+   "part_of_speech": "preposition",
+   "definition": "Shows a connection, such as a part belonging to a whole.",
+   "examples": [
+    "The roof of the house is red."
+   ]
+  }
+ ],
+ "and": [
+  {
+   "part_of_speech": "conjunction",
+   "definition": "Joins words or ideas together.",
+   "examples": [
+    "We bought bread and milk."
+   ]
+  }
+ ],
+ "to": [
+  {
+   "part_of_speech": "preposition",
+   "definition": "Shows where someone or something is going.",
+   "examples": [
+    "We walked to school."
+   ]
+  },
+  {
+   "part_of_speech": "infinitive marker",
+   "definition": "Comes before the basic form of a verb.",
+   "examples": [
+    "I want to read."
+   ]
+  }
+ ],
+ "for": [
+  {
+   "part_of_speech": "preposition",
+   "definition": "Shows who will receive something or what it is intended to do.",
+   "examples": [
+    "This letter is for you."
+   ]
+  }
+ ],
+ "that": [
+  {
+   "part_of_speech": "determiner",
+   "definition": "Points to a particular person or thing, often one farther away.",
+   "examples": [
+    "Can you see that tree?"
+   ]
+  },
+  {
+   "part_of_speech": "conjunction",
+   "definition": "Introduces a statement after a verb such as think or say.",
+   "examples": [
+    "I think that we are ready."
+   ]
+  }
+ ],
+ "this": [
+  {
+   "part_of_speech": "determiner",
+   "definition": "Points to someone or something nearby or being discussed.",
+   "examples": [
+    "This chair is comfortable."
+   ]
+  }
+ ],
+ "with": [
+  {
+   "part_of_speech": "preposition",
+   "definition": "Together with someone or using something.",
+   "examples": [
+    "I wrote with a pencil."
+   ]
+  }
+ ],
+ "you": [
+  {
+   "part_of_speech": "pronoun",
+   "definition": "The person or people being addressed."
+  }
+ ],
+ "from": [
+  {
+   "part_of_speech": "preposition",
+   "definition": "Shows where something starts or comes from.",
+   "examples": [
+    "The train from London arrived."
+   ]
+  }
+ ],
+ "your": [
+  {
+   "part_of_speech": "determiner",
+   "definition": "Belonging or relating to the person or people being addressed."
+  }
+ ],
+ "we": [
+  {
+   "part_of_speech": "pronoun",
+   "definition": "The speaker or writer and at least one other person."
+  }
+ ],
+ "if": [
+  {
+   "part_of_speech": "conjunction",
+   "definition": "Introduces a condition or possibility.",
+   "examples": [
+    "We can go if it stops raining."
+   ]
+  }
+ ],
+ "my": [
+  {
+   "part_of_speech": "determiner",
+   "definition": "Belonging or relating to me."
+  }
+ ],
+ "our": [
+  {
+   "part_of_speech": "determiner",
+   "definition": "Belonging or relating to us."
+  }
+ ],
+ "they": [
+  {
+   "part_of_speech": "pronoun",
+   "definition": "Refers to people or things already mentioned, or to one person whose gender need not be specified."
+  }
+ ],
+ "what": [
+  {
+   "part_of_speech": "pronoun",
+   "definition": "Asks for information about something.",
+   "examples": [
+    "What happened?"
+   ]
+  }
+ ],
+ "which": [
+  {
+   "part_of_speech": "determiner",
+   "definition": "Asks about a choice between possibilities.",
+   "examples": [
+    "Which train goes to York?"
+   ]
+  }
+ ],
+ "their": [
+  {
+   "part_of_speech": "determiner",
+   "definition": "Belonging or relating to them."
+  }
+ ],
+ "his": [
+  {
+   "part_of_speech": "determiner",
+   "definition": "Belonging or relating to him."
+  }
+ ],
+ "when": [
+  {
+   "part_of_speech": "adverb",
+   "definition": "At what time?",
+   "examples": [
+    "When does school start?"
+   ]
+  }
+ ],
+ "would": [
+  {
+   "part_of_speech": "modal verb",
+   "definition": "Describes an imagined result or makes a request more polite.",
+   "examples": [
+    "Would you help me?"
+   ]
+  }
+ ],
+ "how": [
+  {
+   "part_of_speech": "adverb",
+   "definition": "In what way or to what extent?",
+   "examples": [
+    "How did you get here?"
+   ]
+  }
+ ],
+ "these": [
+  {
+   "part_of_speech": "determiner",
+   "definition": "The plural of this, used for nearby things or people.",
+   "examples": [
+    "These books are mine."
+   ]
+  }
+ ],
+ "its": [
+  {
+   "part_of_speech": "determiner",
+   "definition": "Belonging or relating to it.",
+   "examples": [
+    "The bird built its nest."
+   ]
+  }
+ ],
+ "than": [
+  {
+   "part_of_speech": "conjunction",
+   "definition": "Introduces the second part of a comparison.",
+   "examples": [
+    "It is warmer than I expected."
+   ]
+  }
+ ],
+ "into": [
+  {
+   "part_of_speech": "preposition",
+   "definition": "Shows movement from outside to inside.",
+   "examples": [
+    "She stepped into the room."
+   ]
+  }
+ ],
+ "them": [
+  {
+   "part_of_speech": "pronoun",
+   "definition": "The object form of they.",
+   "examples": [
+    "I saw them yesterday."
+   ]
+  }
+ ],
+ "should": [
+  {
+   "part_of_speech": "modal verb",
+   "definition": "Expresses advice or an expectation.",
+   "examples": [
+    "You should take a coat."
+   ]
+  }
+ ],
+ "her": [
+  {
+   "part_of_speech": "pronoun",
+   "definition": "The object form of she.",
+   "examples": [
+    "I called her."
+   ]
+  },
+  {
+   "part_of_speech": "determiner",
+   "definition": "Belonging or relating to her."
+  }
+ ],
+ "where": [
+  {
+   "part_of_speech": "adverb",
+   "definition": "In or to what place?",
+   "examples": [
+    "Where are you going?"
+   ]
+  }
+ ],
+ "she": [
+  {
+   "part_of_speech": "pronoun",
+   "definition": "Refers to a person who uses she and her, or a female animal."
+  }
+ ],
+ "could": [
+  {
+   "part_of_speech": "modal verb",
+   "definition": "Expresses past ability, possibility or a polite request.",
+   "examples": [
+    "I could swim when I was six."
+   ]
+  }
+ ],
+ "those": [
+  {
+   "part_of_speech": "determiner",
+   "definition": "The plural of that, often used for things farther away.",
+   "examples": [
+    "Those hills are beautiful."
+   ]
+  }
+ ],
+ "him": [
+  {
+   "part_of_speech": "pronoun",
+   "definition": "The object form of he.",
+   "examples": [
+    "I saw him at school."
+   ]
+  }
+ ],
+ "without": [
+  {
+   "part_of_speech": "preposition",
+   "definition": "In the absence of someone or something.",
+   "examples": [
+    "I left without my keys."
+   ]
+  }
+ ],
+ "per": [
+  {
+   "part_of_speech": "preposition",
+   "definition": "For each unit.",
+   "examples": [
+    "Tickets cost five pounds per person."
+   ]
+  }
+ ],
+ "since": [
+  {
+   "part_of_speech": "preposition",
+   "definition": "From a particular time until a later time.",
+   "examples": [
+    "We have lived here since June."
+   ]
+  }
+ ],
+ "during": [
+  {
+   "part_of_speech": "preposition",
+   "definition": "At some time within a period or throughout it.",
+   "examples": [
+    "It rained during the night."
+   ]
+  }
+ ],
+ "shall": [
+  {
+   "part_of_speech": "modal verb",
+   "definition": "Used with I or we to offer or suggest something.",
+   "examples": [
+    "Shall we begin?"
+   ]
+  }
+ ],
+ "against": [
+  {
+   "part_of_speech": "preposition",
+   "definition": "In opposition to, or touching and supported by something.",
+   "examples": [
+    "The bike was leaning against the wall."
+   ]
+  }
+ ],
+ "something": [
+  {
+   "part_of_speech": "pronoun",
+   "definition": "A thing that is unknown or left unnamed."
+  }
+ ],
+ "children": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of child.",
+   "base": "child"
+  }
+ ],
+ "mice": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of mouse.",
+   "base": "mouse"
+  }
+ ],
+ "books": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of book.",
+   "base": "book"
+  }
+ ],
+ "women": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of woman.",
+   "base": "woman"
+  }
+ ],
+ "programmes": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of programme.",
+   "base": "programme"
+  }
+ ],
+ "favourites": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of favourite.",
+   "base": "favourite"
+  }
+ ],
+ "centres": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of centre.",
+   "base": "centre"
+  }
+ ],
+ "behaviours": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of behaviour.",
+   "base": "behaviour"
+  }
+ ],
+ "feet": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of foot.",
+   "base": "foot"
+  }
+ ],
+ "houses": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of house.",
+   "base": "house"
+  }
+ ],
+ "cars": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of car.",
+   "base": "car"
+  }
+ ],
+ "cats": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of cat.",
+   "base": "cat"
+  }
+ ],
+ "dogs": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of dog.",
+   "base": "dog"
+  }
+ ],
+ "schools": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of school.",
+   "base": "school"
+  }
+ ],
+ "games": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of game.",
+   "base": "game"
+  }
+ ],
+ "students": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of student.",
+   "base": "student"
+  }
+ ],
+ "questions": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of question.",
+   "base": "question"
+  }
+ ],
+ "answers": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of answer.",
+   "base": "answer"
+  }
+ ],
+ "teachers": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of teacher.",
+   "base": "teacher"
+  }
+ ],
+ "friends": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of friend.",
+   "base": "friend"
+  }
+ ],
+ "families": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of family.",
+   "base": "family"
+  }
+ ],
+ "boxes": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of box.",
+   "base": "box"
+  }
+ ],
+ "babies": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of baby.",
+   "base": "baby"
+  }
+ ],
+ "studies": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of study.",
+   "base": "study"
+  }
+ ],
+ "cities": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of city.",
+   "base": "city"
+  }
+ ],
+ "countries": [
+  {
+   "part_of_speech": "noun",
+   "definition": "Plural of country.",
+   "base": "country"
+  }
+ ],
+ "went": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past tense of go.",
+   "base": "go"
+  }
+ ],
+ "was": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past tense of be.",
+   "base": "be"
+  }
+ ],
+ "were": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past tense of be.",
+   "base": "be"
+  }
+ ],
+ "did": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past tense of do.",
+   "base": "do"
+  }
+ ],
+ "ran": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past tense of run.",
+   "base": "run"
+  }
+ ],
+ "took": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past tense of take.",
+   "base": "take"
+  }
+ ],
+ "gave": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past tense of give.",
+   "base": "give"
+  }
+ ],
+ "came": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past tense of come.",
+   "base": "come"
+  }
+ ],
+ "been": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past participle of be.",
+   "base": "be"
+  }
+ ],
+ "got": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past tense and past participle of get.",
+   "base": "get"
+  }
+ ],
+ "had": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past tense and past participle of have.",
+   "base": "have"
+  }
+ ],
+ "learnt": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past tense and past participle of learn.",
+   "base": "learn"
+  }
+ ],
+ "bought": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past tense and past participle of buy.",
+   "base": "buy"
+  }
+ ],
+ "brought": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Past tense and past participle of bring.",
+   "base": "bring"
+  }
+ ],
+ "is": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Third-person singular present of be.",
+   "base": "be"
+  }
+ ],
+ "has": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Third-person singular present of have.",
+   "base": "have"
+  }
+ ],
+ "does": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Third-person singular present of do.",
+   "base": "do"
+  }
+ ],
+ "organising": [
+  {
+   "part_of_speech": "verb",
+   "definition": "Present participle of organise.",
+   "base": "organise"
+  }
+ ]
+};
+ const common=["apple", "banana", "book", "bread", "class", "classroom", "colour", "computer", "council", "dictionary", "education", "elephant", "family", "favourite", "friend", "garden", "government", "house", "internet", "kitchen", "language", "learn", "library", "london", "money", "mother", "night", "office", "orange", "parent", "people", "phone", "question", "read", "restaurant", "school", "science", "shop", "student", "teacher", "train", "travel", "water", "website", "word", "work", "world", "write", "yellow"];
+ // Reviewed noun forms. Only expand known bases, never guess from a query.
+ const endings = {
+  "s": "abstract academic accident accommodation account achievement acid acquisition action activist actor adapter addition adjustment administrator admission adult advance advantage adventure advertisement advertiser advisor affiliate age agent agreement aim airline airport album alert algorithm alternative amendment amount analyst angel animal announcement antique apartment appeal appliance applicant application appointment appropriation architect area argument arrangement arrival article artist aspect assessment assignment assist associate association assumption athlete attachment attack attempt attitude attorney attraction attribute auction author auto automobile award background bag ball band banner bargain barrier basket bath bathroom bean bear bed bedroom beginner being belief belt benefit bestseller beverage bid bike bill bird bit blade block blog blogger boat bond booking bookmark boot border bottle boy bra bracelet brand break breed brochure broker brother browser buck budget bug build builder building button buyer byte cabinet cable cake calculation calculator calendar call cam camcorder camera camp campaign candidate candle cap career carrier cartoon cartridge case cashier casino catalog cause cell cent center certificate chair challenge champion championship chance change chapter character characteristic charge charger charm chart check cheer chemical chick choice chronicle cigarette circle circuit citation citizen claim click client clinic clip close cloud club cluster code coin colleague collectable collectible collection collector college column columnist combination combine comic command comment commission commissioner commitment committee comparison competition competitor complaint complication component compound computer concentration concept concern concert conclusion condo conference configuration conflict connection connector consequence consideration console constraint consultant consumer contact container contest contract contractor contribution contributor control controller convention conversation cookie coordinate copyright corner corporation costume cottage council count counter couple coupon course court cover craft creation creature crime critic crop cruise culture cup curve customer cut cycle database date daughter deal dealer death decade decision defect definition degree delay demand dentist department deposit description design designer desktop destination developer development diamond difference dimension direction director disc discipline disclaimer discount discussion disease disk disorder display dispute distance distribution distributor district division doc doctor document doll dollar domain donation donor door draw drawing dream drink drive driver drop drug drum dvd eagle ear earring edge edition editor editorial educator effort election email emission emotion employee employer end engine engineer enhancement enterprise entrepreneur environment episode equation error essay essential estate estimate euro evaluation event exam examination example exception exchange executive exercise exhibit exhibition expectation expenditure expense experience experiment expert export expression extension extra fabric face fact factor failure fan faq fare farm farmer father favor favorite fear feature fee feed female festival fighter figure file film filter final finger fire firm fit fixture flag flasher flight floor florist flow flower folder font food force forecast forest form format forum foundation fragrance frame fruit function future gadget gain gap garden gene generation generator genre giant gift girl glove goal god government grade graduate gram grant graph greeting group guarantee guard guest guide guideline guitar gun guy habit handbag handle hat hazard head header headline hearing herb highlight highway hill hint hit hold holder hole holiday home honor hope horse hospital host hostel hotel household hundred icon idea illustration image immigrant impact implication import improvement incentive incident increase indicator individual infant infection influence ingredient initiative inn innovation input insect insight inspection installation instance institute institution instructor instrument interaction interest interface interval intervention interview investigation investigator investment investor invitation island issue item jacket jet job join joke journal journalist key keyboard kid kill kilometer kind king kit knight lab label lake lamp land landscape lane language laptop lawyer layer lead learner lecture legend lender lense lesson level license light like limit limitation limousine line lion lip list listing loan location lock log look loop love lover lyric machine magazine mail make maker male manager manual manufacturer map marker market mat material matter meal measure measurement mechanism medication medicine meet meeting member menu merchant message metal meter method metre mile million mind mine mineral minister mirror mission mistake mobile mode model modem moderator modification module molecule mom moment monitor monster month mortgage motel mother motor motorcycle mount mountain move movement mover movie mpeg muscle museum musician nail nation negotiation neighbor network newsletter newspaper night node nomination note notebook notice notification novel nurse oak object objective obligation observation occupation offer offering office officer official oil omission open opening operator opinion opponent option order organisation organism organization origin outcome outlet output owner pack package packet pad page painting pair panel paperback paragraph parameter parent participant particle partner partnership passenger password patent path patient pattern payment pda pea peer pen pension performance period peripheral permission permit person perspective pet pharmaceutical phase phone photo photograph photographer phrase physician pic pick picture piece pill pin pipe pirate pixel place plain plan plane planet planner plant plastic plate platform play player plot pocket podcast poem point politician pool population port portion portrait position post postcard poster posting pound power practice practitioner prayer prediction preference present presentation preview price principle print printer prisoner privilege prize problem procedure processor producer product production professional profile program programmer project projector promise promotion proposal prospect protein protocol provider province pub publication publisher pump pupil purchase purpose puzzle qualification quotation quote race rack radio raise range ranger rank ranking rat rating ratio ray reaction read reader reading realtor reason rebate receiver receptor recipe recipient recommendation record recorder recording reduction reference referral reflection reform refugee region regulation relationship relative release religion remark rental repair report reporter representation representative reprint request requirement researcher reservation resident resolution resort resource respondent response restaurant restriction result resume retailer return revenue review revision reward ride rider right risk river robot rock role roll roommate rose round route router routine row rug rule run saint sample save scale scanner scenario scene schedule scheme scholar scholarship science scientist screen script sea season second secret section sector seed seeker segment selection seminar senator senior sensor sentence sequence server set setting shadow shape share shareholder sheet ship shipment shirt shop shopper shortcut shot show shower showtime side sign signal signature simulation sister site situation size skill skin skirt slide slot sock soldier solution son song sort soul sound source space speaker special specialist specific specification speed sponsor sport spring stage stakeholder stamp stand standard standing star start state statement statute stick sticker stone store stream street strength strike strip structure studio style subject submission subscriber subscription substance suggestion suit suite supervisor supplement supplier supporter surface surgeon survey survivor symbol symptom system tab table tablet tag tale tank tape target task team technique television temperature template terminal terrorist test testimonial text textbook textile theater theme thought thousand threat throw thumb thumbnail ticket tie tile tip tire titan title tone tool topic total tournament tower town toy track trade trademark tradition trail trailer train trainer transcript transfer translation travel traveler treasure treatment tree trend trial tribe trick trip truck trust trustee tube tune turn tutorial type union unit update upgrade url use user vacation valve variable variation vegetable vehicle vendor venture venue version vessel veteran victim video view villa village violation visit visitor vitamin vocal voice volume volunteer vote voter walk wall wallpaper want war warning warrior wave weapon webcam webmaster website wedding week weekend weight wheel win wind wine winner wire worker workshop world writer yard yield zone",
+  "ies": "ability accessory activity agency antibody battery biography body boundary capability category celebrity century commodity community company copy county currency dictionary difficulty directory disability duty economy enemy enquiry entity entry facility fishery frequency gallery hobby industry injury inquiry laboratory lady library memory ministry obituary opportunity party penalty pharmacy policy possibility priority property quality quantity query remedy reply responsibility salary society specialty spy story strategy subsidiary summary supply technology territory theory university utility vacancy variety warranty",
+  "es": "address approach beach branch business church class coach dish dress fix inch index launch match pass patch process reach search speech switch tax watch wish witness"
+};
+ const originals = {
+  "until": {
+    "part_of_speech": "preposition",
+    "definition": "Up to a particular time.",
+    "examples": [
+      "The library stays open until six."
+    ]
+  },
+  "whether": {
+    "part_of_speech": "conjunction",
+    "definition": "Introduces a choice or a question that has no definite answer yet.",
+    "examples": [
+      "I wonder whether the bus will be late."
+    ]
+  },
+  "although": {
+    "part_of_speech": "conjunction",
+    "definition": "Introduces a fact that makes the next statement surprising.",
+    "examples": [
+      "Although it was cold, we went swimming."
+    ]
+  },
+  "among": {
+    "part_of_speech": "preposition",
+    "definition": "In a group or surrounded by several things.",
+    "examples": [
+      "I found my keys among the papers."
+    ]
+  },
+  "via": {
+    "part_of_speech": "preposition",
+    "definition": "By way of a place or by using a particular method.",
+    "examples": [
+      "We travelled to Leeds via York."
+    ]
+  },
+  "anything": {
+    "part_of_speech": "pronoun",
+    "definition": "Any thing at all, without specifying which one.",
+    "examples": [
+      "Did you hear anything?"
+    ]
+  },
+  "anyone": {
+    "part_of_speech": "pronoun",
+    "definition": "Any person at all.",
+    "examples": [
+      "Anyone can join the library."
+    ]
+  },
+  "everyone": {
+    "part_of_speech": "pronoun",
+    "definition": "Every person in a group.",
+    "examples": [
+      "Everyone arrived on time."
+    ]
+  },
+  "login": {
+    "part_of_speech": "noun",
+    "definition": "The act of entering a computer account, or the details used to gain access.",
+    "examples": []
+  },
+  "media": {
+    "part_of_speech": "noun",
+    "definition": "Ways of sharing news and information with the public, such as radio, newspapers and websites.",
+    "examples": []
+  },
+  "including": {
+    "part_of_speech": "preposition",
+    "definition": "Used to name one or more members of a larger group.",
+    "examples": [
+      "Six people came, including my sister."
+    ]
+  },
+  "upon": {
+    "part_of_speech": "preposition",
+    "definition": "A more formal way of saying on.",
+    "examples": [
+      "She placed the letter upon the table."
+    ]
+  },
+  "else": {
+    "part_of_speech": "adverb",
+    "definition": "In addition, or as an alternative.",
+    "examples": [
+      "What else do we need?"
+    ]
+  },
+  "provided": {
+    "part_of_speech": "conjunction",
+    "definition": "Only if a particular condition is met.",
+    "examples": [
+      "You can borrow it provided you bring it back."
+    ]
+  },
+  "pdf": {
+    "part_of_speech": "noun",
+    "definition": "A file format that keeps a document’s layout consistent across devices. PDF stands for Portable Document Format.",
+    "examples": []
+  },
+  "rss": {
+    "part_of_speech": "noun",
+    "definition": "A format that lets a reader app collect updates from websites you follow.",
+    "examples": []
+  },
+  "xml": {
+    "part_of_speech": "noun",
+    "definition": "A way of marking up information with named tags so that software can read its structure.",
+    "examples": []
+  },
+  "hosting": {
+    "part_of_speech": "noun",
+    "definition": "Providing space and services on a computer so that a website can be reached online.",
+    "examples": []
+  },
+  "updated": {
+    "part_of_speech": "adjective",
+    "definition": "Changed to include newer information.",
+    "examples": [
+      "We received an updated timetable."
+    ]
+  }
+};
+ // Explicit forms avoid guessing irregular spellings at lookup time.
+ const verbForms = {"accepts":["accept",0],
+"accesses":["access",0],
+"accessing":["access",1],
+"accessed":["access",2],
+"accompanies":["accompany",0],
+"accuses":["accuse",0],
+"achieves":["achieve",0],
+"achieving":["achieve",1],
+"achieved":["achieve",2],
+"acted":["act",2],
+"adapts":["adapt",0],
+"adapting":["adapt",1],
+"adds":["add",0],
+"adding":["add",1],
+"added":["add",2],
+"addressing":["address",1],
+"administers":["administer",0],
+"administering":["administer",1],
+"administered":["administer",2],
+"admires":["admire",0],
+"admiring":["admire",1],
+"admits":["admit",0],
+"admitting":["admit",1],
+"admitted":["admit",2],
+"advises":["advise",0],
+"advising":["advise",1],
+"affords":["afford",0],
+"affording":["afford",1],
+"afforded":["afford",2],
+"agrees":["agree",0],
+"agreeing":["agree",1],
+"aiming":["aim",1],
+"aimed":["aim",2],
+"allocates":["allocate",0],
+"allocating":["allocate",1],
+"allocated":["allocate",2],
+"allows":["allow",0],
+"allowing":["allow",1],
+"allowed":["allow",2],
+"annotates":["annotate",0],
+"annotated":["annotate",2],
+"announces":["announce",0],
+"announcing":["announce",1],
+"answered":["answer",2],
+"apologises":["apologise",0],
+"apologising":["apologise",1],
+"apologised":["apologise",2],
+"appears":["appear",0],
+"appeared":["appear",2],
+"applies":["apply",0],
+"applying":["apply",1],
+"approves":["approve",0],
+"archiving":["archive",1],
+"archived":["archive",2],
+"argues":["argue",0],
+"argued":["argue",2],
+"arranges":["arrange",0],
+"arrests":["arrest",0],
+"arrested":["arrest",2],
+"arrives":["arrive",0],
+"arriving":["arrive",1],
+"arrived":["arrive",2],
+"asks":["ask",0],
+"asked":["ask",2],
+"assembles":["assemble",0],
+"assembled":["assemble",2],
+"assesses":["assess",0],
+"assessing":["assess",1],
+"assessed":["assess",2],
+"associating":["associate",1],
+"associated":["associate",2],
+"attacked":["attack",2],
+"awarded":["award",2],
+"bakes":["bake",0],
+"balances":["balance",0],
+"bans":["ban",0],
+"batted":["bat",2],
+"bathes":["bathe",0],
+"bathed":["bathe",2],
+"begs":["beg",0],
+"begged":["beg",2],
+"behaves":["behave",0],
+"behaving":["behave",1],
+"behaved":["behave",2],
+"believes":["believe",0],
+"believed":["believe",2],
+"belongs":["belong",0],
+"belonged":["belong",2],
+"blends":["blend",0],
+"boils":["boil",0],
+"borrows":["borrow",0],
+"borrowed":["borrow",2],
+"bothers":["bother",0],
+"bothering":["bother",1],
+"bounces":["bounce",0],
+"bounced":["bounce",2],
+"breathes":["breathe",0],
+"brushes":["brush",0],
+"caches":["cache",0],
+"caching":["cache",1],
+"cached":["cache",2],
+"called":["call",2],
+"cancels":["cancel",0],
+"cancelling":["cancel",1],
+"captures":["capture",0],
+"capturing":["capture",1],
+"captured":["capture",2],
+"cares":["care",0],
+"cared":["care",2],
+"carries":["carry",0],
+"carrying":["carry",1],
+"carried":["carry",2],
+"caused":["cause",2],
+"celebrates":["celebrate",0],
+"celebrating":["celebrate",1],
+"challenged":["challenge",2],
+"characterizes":["characterize",0],
+"characterizing":["characterize",1],
+"characterized":["characterize",2],
+"charging":["charge",1],
+"chases":["chase",0],
+"chasing":["chase",1],
+"chats":["chat",0],
+"chatting":["chat",1],
+"chatted":["chat",2],
+"checking":["check",1],
+"cites":["cite",0],
+"citing":["cite",1],
+"cited":["cite",2],
+"claiming":["claim",1],
+"claimed":["claim",2],
+"cleans":["clean",0],
+"cleaned":["clean",2],
+"clears":["clear",0],
+"climbs":["climb",0],
+"climbed":["climb",2],
+"collects":["collect",0],
+"commenting":["comment",1],
+"commented":["comment",2],
+"compares":["compare",0],
+"compared":["compare",2],
+"compiles":["compile",0],
+"compiled":["compile",2],
+"completes":["complete",0],
+"computes":["compute",0],
+"computed":["compute",2],
+"conducts":["conduct",0],
+"conducted":["conduct",2],
+"confirms":["confirm",0],
+"connects":["connect",0],
+"connecting":["connect",1],
+"considers":["consider",0],
+"considering":["consider",1],
+"constructs":["construct",0],
+"constructing":["construct",1],
+"constructed":["construct",2],
+"contacting":["contact",1],
+"contacted":["contact",2],
+"continues":["continue",0],
+"contributes":["contribute",0],
+"contributed":["contribute",2],
+"converts":["convert",0],
+"converting":["convert",1],
+"converted":["convert",2],
+"convicts":["convict",0],
+"convicting":["convict",1],
+"convicted":["convict",2],
+"cooks":["cook",0],
+"copied":["copy",2],
+"corrects":["correct",0],
+"correcting":["correct",1],
+"counted":["count",2],
+"crashes":["crash",0],
+"crashed":["crash",2],
+"creates":["create",0],
+"creating":["create",1],
+"created":["create",2],
+"crosses":["cross",0],
+"cries":["cry",0],
+"cried":["cry",2],
+"customizes":["customize",0],
+"customizing":["customize",1],
+"customized":["customize",2],
+"dances":["dance",0],
+"danced":["dance",2],
+"decides":["decide",0],
+"declines":["decline",0],
+"declining":["decline",1],
+"declined":["decline",2],
+"decorates":["decorate",0],
+"decorating":["decorate",1],
+"deems":["deem",0],
+"deeming":["deem",1],
+"deemed":["deem",2],
+"defers":["defer",0],
+"deferring":["defer",1],
+"deferred":["defer",2],
+"delaying":["delay",1],
+"deletes":["delete",0],
+"deleting":["delete",1],
+"deleted":["delete",2],
+"delivers":["deliver",0],
+"delivering":["deliver",1],
+"delivered":["deliver",2],
+"denies":["deny",0],
+"denying":["deny",1],
+"denied":["deny",2],
+"depends":["depend",0],
+"depending":["depend",1],
+"depended":["depend",2],
+"describes":["describe",0],
+"describing":["describe",1],
+"designates":["designate",0],
+"designating":["designate",1],
+"designated":["designate",2],
+"destroys":["destroy",0],
+"destroying":["destroy",1],
+"develops":["develop",0],
+"disagrees":["disagree",0],
+"disagreeing":["disagree",1],
+"disagreed":["disagree",2],
+"discounting":["discount",1],
+"discounted":["discount",2],
+"discovers":["discover",0],
+"discovering":["discover",1],
+"discusses":["discuss",0],
+"discussing":["discuss",1],
+"discussed":["discuss",2],
+"dispatches":["dispatch",0],
+"dispatching":["dispatch",1],
+"dispatched":["dispatch",2],
+"displaying":["display",1],
+"displayed":["display",2],
+"divides":["divide",0],
+"dividing":["divide",1],
+"donates":["donate",0],
+"donating":["donate",1],
+"donated":["donate",2],
+"downloads":["download",0],
+"downloading":["download",1],
+"downloaded":["download",2],
+"dropped":["drop",2],
+"dries":["dry",0],
+"drying":["dry",1],
+"earns":["earn",0],
+"earning":["earn",1],
+"educates":["educate",0],
+"educating":["educate",1],
+"enables":["enable",0],
+"enabled":["enable",2],
+"encounters":["encounter",0],
+"encountering":["encounter",1],
+"encountered":["encounter",2],
+"encourages":["encourage",0],
+"endorses":["endorse",0],
+"endorsing":["endorse",1],
+"endorsed":["endorse",2],
+"enjoys":["enjoy",0],
+"enjoying":["enjoy",1],
+"enjoyed":["enjoy",2],
+"enters":["enter",0],
+"entered":["enter",2],
+"escapes":["escape",0],
+"escaping":["escape",1],
+"establishes":["establish",0],
+"establishing":["establish",1],
+"estimating":["estimate",1],
+"estimated":["estimate",2],
+"evaluates":["evaluate",0],
+"evaluating":["evaluate",1],
+"evaluated":["evaluate",2],
+"examines":["examine",0],
+"examining":["examine",1],
+"examined":["examine",2],
+"excludes":["exclude",0],
+"excluding":["exclude",1],
+"excluded":["exclude",2],
+"exercised":["exercise",2],
+"exists":["exist",0],
+"existed":["exist",2],
+"expects":["expect",0],
+"expecting":["expect",1],
+"experiencing":["experience",1],
+"explains":["explain",0],
+"explaining":["explain",1],
+"explained":["explain",2],
+"fails":["fail",0],
+"failed":["fail",2],
+"filed":["file",2],
+"fills":["fill",0],
+"finishes":["finish",0],
+"folds":["fold",0],
+"folded":["fold",2],
+"follows":["follow",0],
+"followed":["follow",2],
+"forming":["form",1],
+"founds":["found",0],
+"founded":["found",2],
+"gaining":["gain",1],
+"gained":["gain",2],
+"gathers":["gather",0],
+"generates":["generate",0],
+"generating":["generate",1],
+"generated":["generate",2],
+"greets":["greet",0],
+"greeted":["greet",2],
+"guaranteeing":["guarantee",1],
+"guaranteed":["guarantee",2],
+"guesses":["guess",0],
+"guessed":["guess",2],
+"happens":["happen",0],
+"happened":["happen",2],
+"hates":["hate",0],
+"hating":["hate",1],
+"heats":["heat",0],
+"helps":["help",0],
+"helped":["help",2],
+"highlighted":["highlight",2],
+"hires":["hire",0],
+"hiring":["hire",1],
+"hoping":["hope",1],
+"hoped":["hope",2],
+"hosted":["host",2],
+"hurries":["hurry",0],
+"identifies":["identify",0],
+"identifying":["identify",1],
+"illustrates":["illustrate",0],
+"illustrating":["illustrate",1],
+"illustrated":["illustrate",2],
+"imagines":["imagine",0],
+"imagining":["imagine",1],
+"imagined":["imagine",2],
+"implies":["imply",0],
+"implying":["imply",1],
+"implied":["imply",2],
+"improves":["improve",0],
+"includes":["include",0],
+"incurs":["incur",0],
+"incurred":["incur",2],
+"indexed":["index",2],
+"indicates":["indicate",0],
+"indicating":["indicate",1],
+"indicated":["indicate",2],
+"influencing":["influence",1],
+"influenced":["influence",2],
+"informs":["inform",0],
+"initiates":["initiate",0],
+"initiating":["initiate",1],
+"initiated":["initiate",2],
+"inserts":["insert",0],
+"inserting":["insert",1],
+"inserted":["insert",2],
+"inspects":["inspect",0],
+"inspecting":["inspect",1],
+"inspected":["inspect",2],
+"installs":["install",0],
+"installed":["install",2],
+"intends":["intend",0],
+"intending":["intend",1],
+"introduces":["introduce",0],
+"introducing":["introduce",1],
+"introduced":["introduce",2],
+"investigates":["investigate",0],
+"investigated":["investigate",2],
+"invites":["invite",0],
+"invited":["invite",2],
+"issued":["issue",2],
+"jumps":["jump",0],
+"jumped":["jump",2],
+"kicks":["kick",0],
+"kicked":["kick",2],
+"killed":["kill",2],
+"kisses":["kiss",0],
+"kissed":["kiss",2],
+"knocks":["knock",0],
+"knocked":["knock",2],
+"lasts":["last",0],
+"lasted":["last",2],
+"laughs":["laugh",0],
+"laughed":["laugh",2],
+"launched":["launch",2],
+"learns":["learn",0],
+"lifts":["lift",0],
+"lifting":["lift",1],
+"listens":["listen",0],
+"listened":["listen",2],
+"lives":["live",0],
+"lived":["live",2],
+"locates":["locate",0],
+"locked":["lock",2],
+"logged":["log",2],
+"looked":["look",2],
+"maintains":["maintain",0],
+"maintaining":["maintain",1],
+"manages":["manage",0],
+"managing":["manage",1],
+"managed":["manage",2],
+"marries":["marry",0],
+"marrying":["marry",1],
+"mends":["mend",0],
+"mended":["mend",2],
+"mentions":["mention",0],
+"mentioning":["mention",1],
+"mentioned":["mention",2],
+"misses":["miss",0],
+"mixes":["mix",0],
+"monitored":["monitor",2],
+"named":["name",2],
+"needing":["need",1],
+"nests":["nest",0],
+"nesting":["nest",1],
+"nested":["nest",2],
+"noticing":["notice",1],
+"notifies":["notify",0],
+"notifying":["notify",1],
+"notified":["notify",2],
+"obtains":["obtain",0],
+"obtaining":["obtain",1],
+"obtained":["obtain",2],
+"occurs":["occur",0],
+"occurring":["occur",1],
+"occurred":["occur",2],
+"offered":["offer",2],
+"operates":["operate",0],
+"operated":["operate",2],
+"organises":["organise",0],
+"paints":["paint",0],
+"participates":["participate",0],
+"participated":["participate",2],
+"passed":["pass",2],
+"performs":["perform",0],
+"performed":["perform",2],
+"permitting":["permit",1],
+"permitted":["permit",2],
+"phoning":["phone",1],
+"phoned":["phone",2],
+"picked":["pick",2],
+"practises":["practise",0],
+"practising":["practise",1],
+"predicts":["predict",0],
+"predicting":["predict",1],
+"predicted":["predict",2],
+"prefers":["prefer",0],
+"preferring":["prefer",1],
+"prepares":["prepare",0],
+"preparing":["prepare",1],
+"presenting":["present",1],
+"presented":["present",2],
+"prevents":["prevent",0],
+"preventing":["prevent",1],
+"prevented":["prevent",2],
+"priced":["price",2],
+"printed":["print",2],
+"produces":["produce",0],
+"producing":["produce",1],
+"produced":["produce",2],
+"promised":["promise",2],
+"promotes":["promote",0],
+"promoting":["promote",1],
+"promoted":["promote",2],
+"proposes":["propose",0],
+"proposing":["propose",1],
+"proposed":["propose",2],
+"protects":["protect",0],
+"provides":["provide",0],
+"providing":["provide",1],
+"publishes":["publish",0],
+"pulls":["pull",0],
+"pulled":["pull",2],
+"purchased":["purchase",2],
+"pushes":["push",0],
+"pushed":["push",2],
+"quoting":["quote",1],
+"quoted":["quote",2],
+"rains":["rain",0],
+"rained":["rain",2],
+"reached":["reach",2],
+"receives":["receive",0],
+"receiving":["receive",1],
+"recommends":["recommend",0],
+"recommending":["recommend",1],
+"recommended":["recommend",2],
+"recycles":["recycle",0],
+"recycled":["recycle",2],
+"reduces":["reduce",0],
+"refers":["refer",0],
+"referring":["refer",1],
+"referred":["refer",2],
+"refurbishes":["refurbish",0],
+"refurbishing":["refurbish",1],
+"refurbished":["refurbish",2],
+"refuses":["refuse",0],
+"refusing":["refuse",1],
+"refused":["refuse",2],
+"regards":["regard",0],
+"regarded":["regard",2],
+"relaxes":["relax",0],
+"released":["release",2],
+"remained":["remain",2],
+"remembers":["remember",0],
+"remembered":["remember",2],
+"renders":["render",0],
+"rendered":["render",2],
+"rents":["rent",0],
+"rented":["rent",2],
+"repairing":["repair",1],
+"repaired":["repair",2],
+"repeats":["repeat",0],
+"replaces":["replace",0],
+"replaced":["replace",2],
+"replying":["reply",1],
+"replied":["reply",2],
+"reproduces":["reproduce",0],
+"reproducing":["reproduce",1],
+"reproduced":["reproduce",2],
+"requesting":["request",1],
+"requires":["require",0],
+"requiring":["require",1],
+"responds":["respond",0],
+"responding":["respond",1],
+"responded":["respond",2],
+"rests":["rest",0],
+"resting":["rest",1],
+"restores":["restore",0],
+"restoring":["restore",1],
+"restored":["restore",2],
+"resulting":["result",1],
+"resulted":["result",2],
+"retrieves":["retrieve",0],
+"retrieving":["retrieve",1],
+"retrieved":["retrieve",2],
+"returned":["return",2],
+"reveals":["reveal",0],
+"revealed":["reveal",2],
+"reviewing":["review",1],
+"reviewed":["review",2],
+"scans":["scan",0],
+"scanned":["scan",2],
+"scored":["score",2],
+"searched":["search",2],
+"secures":["secure",0],
+"securing":["secure",1],
+"secured":["secure",2],
+"seems":["seem",0],
+"seemed":["seem",2],
+"serves":["serve",0],
+"served":["serve",2],
+"shipped":["ship",2],
+"shopped":["shop",2],
+"shouts":["shout",0],
+"simplifies":["simplify",0],
+"simplifying":["simplify",1],
+"simplified":["simplify",2],
+"smiles":["smile",0],
+"smiled":["smile",2],
+"solves":["solve",0],
+"sounded":["sound",2],
+"spells":["spell",0],
+"spelled":["spell",2],
+"spills":["spill",0],
+"spilling":["spill",1],
+"spilled":["spill",2],
+"spoils":["spoil",0],
+"sponsoring":["sponsor",1],
+"sponsored":["sponsor",2],
+"started":["start",2],
+"staying":["stay",1],
+"stayed":["stay",2],
+"storing":["store",1],
+"stored":["store",2],
+"submits":["submit",0],
+"submitting":["submit",1],
+"submitted":["submit",2],
+"suffers":["suffer",0],
+"suffered":["suffer",2],
+"suggests":["suggest",0],
+"suggesting":["suggest",1],
+"suggested":["suggest",2],
+"supplied":["supply",2],
+"supports":["support",0],
+"surprises":["surprise",0],
+"switched":["switch",2],
+"talked":["talk",2],
+"targeting":["target",1],
+"targeted":["target",2],
+"tastes":["taste",0],
+"tasted":["taste",2],
+"thanking":["thank",1],
+"thanked":["thank",2],
+"touches":["touch",0],
+"transferring":["transfer",1],
+"transferred":["transfer",2],
+"translates":["translate",0],
+"translating":["translate",1],
+"translated":["translate",2],
+"treats":["treat",0],
+"treating":["treat",1],
+"tries":["try",0],
+"typed":["type",2],
+"unlocks":["unlock",0],
+"unlocking":["unlock",1],
+"uploads":["upload",0],
+"uploading":["upload",1],
+"uploaded":["upload",2],
+"viewed":["view",2],
+"visited":["visit",2],
+"voted":["vote",2],
+"waits":["wait",0],
+"waited":["wait",2],
+"walked":["walk",2],
+"warns":["warn",0],
+"warned":["warn",2],
+"washes":["wash",0],
+"watched":["watch",2],
+"welcomes":["welcome",0],
+"welcomed":["welcome",2],
+"wished":["wish",2],
+"worked":["work",2],
+"worries":["worry",0],
+"wraps":["wrap",0],
+"begins":["begin",0],
+"began":["begin",3],
+"begun":["begin",4],
+"becomes":["become",0],
+"became":["become",3],
+"brings":["bring",0],
+"buys":["buy",0],
+"catches":["catch",0],
+"caught":["catch",2],
+"chooses":["choose",0],
+"choosing":["choose",1],
+"chose":["choose",3],
+"comes":["come",0],
+"doing":["do",1],
+"drank":["drink",3],
+"eaten":["eat",4],
+"feels":["feel",0],
+"finds":["find",0],
+"flew":["fly",3],
+"flown":["fly",4],
+"forgets":["forget",0],
+"forgetting":["forget",1],
+"forgot":["forget",3],
+"gets":["get",0],
+"gives":["give",0],
+"goes":["go",0],
+"grows":["grow",0],
+"grew":["grow",3],
+"hears":["hear",0],
+"keeps":["keep",0],
+"knows":["know",0],
+"knew":["know",3],
+"leaves":["leave",0],
+"loses":["lose",0],
+"losing":["lose",1],
+"met":["meet",2],
+"pays":["pay",0],
+"rode":["ride",3],
+"ridden":["ride",4],
+"rises":["rise",0],
+"says":["say",0],
+"sees":["see",0],
+"seen":["see",4],
+"sells":["sell",0],
+"sends":["send",0],
+"showed":["show",3],
+"shown":["show",4],
+"sings":["sing",0],
+"sits":["sit",0],
+"sleeps":["sleep",0],
+"slept":["sleep",2],
+"speaks":["speak",0],
+"spends":["spend",0],
+"stood":["stand",2],
+"swims":["swim",0],
+"swam":["swim",3],
+"swum":["swim",4],
+"takes":["take",0],
+"teaches":["teach",0],
+"taught":["teach",2],
+"tells":["tell",0],
+"told":["tell",2],
+"thinks":["think",0],
+"throwing":["throw",1],
+"threw":["throw",3],
+"understands":["understand",0],
+"wears":["wear",0],
+"wore":["wear",3],
+"writes":["write",0],
+"wrote":["write",3],
+"having":["have",1],
+"died":["die",2],
+"dies":["die",0]};
+ const formLabels=["Third-person singular present","Present participle","Past tense and past participle","Past tense","Past participle"];
+ Object.assign(originals,{"unless": {"part_of_speech": "conjunction", "definition": "Introduces the one condition that would change a result.", "examples": ["We will walk unless it rains."]}, "yourself": {"part_of_speech": "pronoun", "definition": "Refers back to the person being spoken to.", "examples": ["Did you make this yourself?"]}, "itself": {"part_of_speech": "pronoun", "definition": "Refers back to a thing or animal already mentioned.", "examples": ["The door closed by itself."]}, "themselves": {"part_of_speech": "pronoun", "definition": "Refers back to the people or things doing an action.", "examples": ["They taught themselves to swim."]}, "himself": {"part_of_speech": "pronoun", "definition": "Refers back to a man or boy already mentioned.", "examples": ["He made himself a sandwich."]}, "myself": {"part_of_speech": "pronoun", "definition": "Used when I am both the person doing something and the person affected.", "examples": ["I taught myself to cook."]}, "herself": {"part_of_speech": "pronoun", "definition": "Refers back to a woman or girl already mentioned.", "examples": ["She introduced herself."]}, "ourselves": {"part_of_speech": "pronoun", "definition": "Refers back to the speaker and others in the same group.", "examples": ["We made dinner ourselves."]}, "yourselves": {"part_of_speech": "pronoun", "definition": "Refers back to two or more people being addressed.", "examples": ["Please help yourselves to tea."]}, "whose": {"part_of_speech": "determiner", "definition": "Asks who owns something or who is connected with it.", "examples": ["Whose coat is this?"]}, "whom": {"part_of_speech": "pronoun", "definition": "A formal way to ask which person receives an action.", "examples": ["To whom should I send the letter?"]}, "nor": {"part_of_speech": "conjunction", "definition": "Adds another negative possibility.", "examples": ["Neither Ali nor Jo could come."]}, "towards": {"part_of_speech": "preposition", "definition": "In the direction of someone or something.", "examples": ["We walked towards the station."]}, "toward": {"part_of_speech": "preposition", "definition": "Another spelling of towards, meaning in the direction of something.", "examples": []}, "onto": {"part_of_speech": "preposition", "definition": "Shows movement to a position on a surface.", "examples": ["The cat jumped onto the chair."]}, "regarding": {"part_of_speech": "preposition", "definition": "About a particular subject.", "examples": ["I wrote regarding my application."]}, "concerning": {"part_of_speech": "preposition", "definition": "On the subject of something.", "examples": ["She asked a question concerning the timetable."]}, "others": {"part_of_speech": "pronoun", "definition": "Additional or different people or things.", "examples": ["Some stayed and others left."]}, "username": {"part_of_speech": "noun", "definition": "A name used to identify someone on a computer system or website.", "examples": []}, "keyword": {"part_of_speech": "noun", "definition": "A word or phrase that identifies a topic or helps you search for information.", "examples": []}, "keywords": {"part_of_speech": "noun", "definition": "Words or phrases used to identify topics or find information.", "examples": []}, "sitemap": {"part_of_speech": "noun", "definition": "A list or diagram of the pages on a website that helps people or search engines find them.", "examples": []}, "offline": {"part_of_speech": "adjective", "definition": "Working without a connection to the internet or another network.", "examples": []}, "criteria": {"part_of_speech": "plural noun", "definition": "The standards used to judge something. The singular is criterion.", "examples": []}, "goods": {"part_of_speech": "plural noun", "definition": "Things that people make, buy or sell.", "examples": ["The shop sells household goods."]}, "ads": {"part_of_speech": "plural noun", "definition": "A short form of advertisements.", "examples": []}, "admin": {"part_of_speech": "noun", "definition": "An informal term for administrative work or the person who manages a system.", "examples": []}, "stats": {"part_of_speech": "plural noun", "definition": "An informal word for statistics.", "examples": []}, "usb": {"part_of_speech": "noun", "definition": "A standard for connecting electronic devices to transfer data or supply power.", "examples": []}, "isbn": {"part_of_speech": "noun", "definition": "An International Standard Book Number identifies a particular edition and format of a book.", "examples": []}, "etc": {"part_of_speech": "abbreviation", "definition": "Short for et cetera, meaning and other similar things.", "examples": []}, "ltd": {"part_of_speech": "abbreviation", "definition": "Short for limited, often used at the end of a company name.", "examples": []}, "eg": {"part_of_speech": "abbreviation", "definition": "Often written e.g., meaning for example.", "examples": []}, "networking": {"part_of_speech": "noun", "definition": "Meeting people and building relationships to share professional knowledge or opportunities.", "examples": []}, "permalink": {"part_of_speech": "noun", "definition": "A web address intended to keep pointing to the same page or post.", "examples": []}});
+ const learnerEntries = {
+  "ah": [
+    {
+      "part_of_speech": "exclamation",
+      "definition": "A sound used to show that you suddenly understand something, or feel surprise or relief.",
+      "examples": [
+        "Ah, now I see what you mean!"
+      ]
+    }
+  ],
+  "albeit": [
+    {
+      "part_of_speech": "conjunction",
+      "definition": "Introduces a detail that limits what you have just said. It means although or even though.",
+      "examples": [
+        "We made progress, albeit slowly."
+      ]
+    }
+  ],
+  "amid": [
+    {
+      "part_of_speech": "preposition",
+      "definition": "In the middle of a place, event or situation.",
+      "examples": [
+        "The team arrived amid loud cheers."
+      ]
+    }
+  ],
+  "anybody": [
+    {
+      "part_of_speech": "pronoun",
+      "definition": "Any person, without specifying who.",
+      "examples": [
+        "Has anybody seen my keys?"
+      ]
+    }
+  ],
+  "beside": [
+    {
+      "part_of_speech": "preposition",
+      "definition": "At the side of someone or something.",
+      "examples": [
+        "I sat beside the window."
+      ]
+    }
+  ],
+  "cannot": [
+    {
+      "part_of_speech": "modal verb",
+      "definition": "The full form of can’t. It shows that something is impossible or that someone is unable or not allowed to do something.",
+      "examples": [
+        "I cannot reach the top shelf."
+      ]
+    }
+  ],
+  "decision-making": [
+    {
+      "part_of_speech": "noun",
+      "definition": "The process of considering choices and deciding what to do.",
+      "examples": [
+        "The school involves pupils in decision-making."
+      ]
+    }
+  ],
+  "everybody": [
+    {
+      "part_of_speech": "pronoun",
+      "definition": "Every person in a group. It takes a singular verb.",
+      "examples": [
+        "Everybody is ready to leave."
+      ]
+    }
+  ],
+  "film-maker": [
+    {
+      "part_of_speech": "noun",
+      "definition": "Someone who makes films, especially by directing or producing them.",
+      "examples": [
+        "The film-maker interviewed local residents."
+      ]
+    }
+  ],
+  "fundraising": [
+    {
+      "part_of_speech": "noun",
+      "definition": "The work of collecting money for a cause or project.",
+      "examples": [
+        "Our fundraising paid for a new playground."
+      ]
+    }
+  ],
+  "hers": [
+    {
+      "part_of_speech": "possessive pronoun",
+      "definition": "The one or ones belonging to her.",
+      "examples": [
+        "My coat is black and hers is blue."
+      ]
+    }
+  ],
+  "hey": [
+    {
+      "part_of_speech": "exclamation",
+      "definition": "An informal way to greet someone or get their attention.",
+      "examples": [
+        "Hey, you dropped your ticket!"
+      ]
+    }
+  ],
+  "high-profile": [
+    {
+      "part_of_speech": "adjective",
+      "definition": "Attracting a great deal of public attention.",
+      "examples": [
+        "It was a high-profile court case."
+      ]
+    }
+  ],
+  "line-up": [
+    {
+      "part_of_speech": "noun",
+      "definition": "The people or acts chosen to take part in a match, show or event.",
+      "examples": [
+        "The festival announced its line-up yesterday."
+      ]
+    }
+  ],
+  "non-profit": [
+    {
+      "part_of_speech": "adjective",
+      "definition": "Describes an organisation that uses surplus income to support its aims instead of paying it to owners.",
+      "examples": [
+        "A non-profit group runs the garden."
+      ]
+    }
+  ],
+  "ought": [
+    {
+      "part_of_speech": "modal verb",
+      "definition": "Used with to when giving advice or saying what is likely or right.",
+      "examples": [
+        "You ought to take a break."
+      ]
+    }
+  ],
+  "ours": [
+    {
+      "part_of_speech": "possessive pronoun",
+      "definition": "The one or ones belonging to us.",
+      "examples": [
+        "The table by the door is ours."
+      ]
+    }
+  ],
+  "set-up": [
+    {
+      "part_of_speech": "noun",
+      "definition": "The way something is organised or arranged.",
+      "examples": [
+        "Our new office set-up gives everyone more space."
+      ]
+    }
+  ],
+  "start-up": [
+    {
+      "part_of_speech": "noun",
+      "definition": "A business that has recently begun operating.",
+      "examples": [
+        "She works for a small technology start-up."
+      ]
+    },
+    {
+      "part_of_speech": "adjective",
+      "definition": "Connected with the first stage of a business or project.",
+      "examples": [
+        "They borrowed money to cover start-up costs."
+      ]
+    }
+  ],
+  "theirs": [
+    {
+      "part_of_speech": "possessive pronoun",
+      "definition": "The one or ones belonging to them.",
+      "examples": [
+        "Our train leaves before theirs."
+      ]
+    }
+  ],
+  "trafficking": [
+    {
+      "part_of_speech": "noun",
+      "definition": "Illegally trading goods or recruiting, moving or controlling people to exploit them.",
+      "examples": [
+        "The police investigated the trafficking of stolen art."
+      ]
+    }
+  ],
+  "trans": [
+    {
+      "part_of_speech": "adjective",
+      "definition": "Short for transgender. Describes someone whose gender differs from the sex they were assigned at birth.",
+      "examples": [
+        "The group offers support to trans people."
+      ]
+    }
+  ],
+  "versus": [
+    {
+      "part_of_speech": "preposition",
+      "definition": "Used between opponents in a contest or between options being compared.",
+      "examples": [
+        "Tonight’s match is Wales versus Scotland."
+      ]
+    }
+  ],
+  "whenever": [
+    {
+      "part_of_speech": "conjunction",
+      "definition": "At any time that something happens, or every time it happens.",
+      "examples": [
+        "Call whenever you need help."
+      ]
+    }
+  ],
+  "whereas": [
+    {
+      "part_of_speech": "conjunction",
+      "definition": "Introduces a difference between two facts or situations.",
+      "examples": [
+        "I walk to work, whereas my brother takes the bus."
+      ]
+    }
+  ],
+  "whilst": [
+    {
+      "part_of_speech": "conjunction",
+      "definition": "Another word for while, often used in British English to mean during the time that.",
+      "examples": [
+        "I listened to music whilst I cooked."
+      ]
+    }
+  ],
+  "whoever": [
+    {
+      "part_of_speech": "pronoun",
+      "definition": "Any person who, regardless of who that person is.",
+      "examples": [
+        "Whoever finishes first can choose the music."
+      ]
+    }
+  ],
+  "yours": [
+    {
+      "part_of_speech": "possessive pronoun",
+      "definition": "The one or ones belonging to you.",
+      "examples": [
+        "Is this umbrella yours?"
+      ]
+    }
+  ],
+  "answerphone": [
+    {
+      "part_of_speech": "noun",
+      "definition": "A device or service that records a message when nobody answers a call.",
+      "examples": [
+        "I left a message on the answerphone."
+      ]
+    }
+  ],
+  "cashpoint": [
+    {
+      "part_of_speech": "noun",
+      "definition": "A machine that lets you take money out of a bank account using a card or another form of identification.",
+      "examples": [
+        "There is a cashpoint outside the station."
+      ]
+    }
+  ],
+  "guest-house": [
+    {
+      "part_of_speech": "noun",
+      "definition": "A small place where visitors pay to stay overnight, often with breakfast included.",
+      "examples": [
+        "We stayed in a guest-house near the sea."
+      ]
+    }
+  ],
+  "hairdryer": [
+    {
+      "part_of_speech": "noun",
+      "definition": "An electrical device that blows air to dry your hair.",
+      "examples": [
+        "I used the hairdryer after my swim."
+      ]
+    }
+  ],
+  "handlebars": [
+    {
+      "part_of_speech": "plural noun",
+      "definition": "The bar and grips you hold to steer a bicycle or motorbike.",
+      "examples": [
+        "Keep both hands on the handlebars."
+      ]
+    }
+  ],
+  "headphones": [
+    {
+      "part_of_speech": "plural noun",
+      "definition": "A pair of small speakers worn over or in your ears for private listening.",
+      "examples": [
+        "I put on my headphones to listen to the lesson."
+      ]
+    }
+  ],
+  "headteacher": [
+    {
+      "part_of_speech": "noun",
+      "definition": "The person in charge of a school.",
+      "examples": [
+        "The headteacher welcomed the new pupils."
+      ]
+    }
+  ],
+  "hoodie": [
+    {
+      "part_of_speech": "noun",
+      "definition": "A casual top with a hood, usually made of thick, soft material.",
+      "examples": [
+        "I wore a hoodie under my coat."
+      ]
+    }
+  ],
+  "motor-racing": [
+    {
+      "part_of_speech": "noun",
+      "definition": "A sport in which drivers compete to see who can drive a vehicle around a course fastest.",
+      "examples": [
+        "He became interested in motor-racing as a child."
+      ]
+    }
+  ],
+  "noticeboard": [
+    {
+      "part_of_speech": "noun",
+      "definition": "A board where people put messages and announcements for others to read.",
+      "examples": [
+        "The timetable is on the noticeboard."
+      ]
+    }
+  ],
+  "pence": [
+    {
+      "part_of_speech": "plural noun",
+      "definition": "The plural of penny used for an amount of money. In the UK, one hundred pence make one pound.",
+      "examples": [
+        "The apple cost thirty pence."
+      ]
+    }
+  ],
+  "penfriend": [
+    {
+      "part_of_speech": "noun",
+      "definition": "Someone you get to know by exchanging letters or messages.",
+      "examples": [
+        "My penfriend writes to me in English."
+      ]
+    }
+  ],
+  "pyjamas": [
+    {
+      "part_of_speech": "plural noun",
+      "definition": "A top and trousers or shorts worn together for sleeping.",
+      "examples": [
+        "I changed into my pyjamas before bed."
+      ]
+    }
+  ],
+  "refreshments": [
+    {
+      "part_of_speech": "plural noun",
+      "definition": "Drinks and small amounts of food offered during a break or at an event.",
+      "examples": [
+        "Refreshments will be available after the talk."
+      ]
+    }
+  ],
+  "second-hand": [
+    {
+      "part_of_speech": "adjective",
+      "definition": "Previously owned or used by someone else.",
+      "examples": [
+        "I bought a second-hand bicycle."
+      ]
+    },
+    {
+      "part_of_speech": "adverb",
+      "definition": "From a previous owner or through another person.",
+      "examples": [
+        "We bought the sofa second-hand."
+      ]
+    }
+  ],
+  "table-cloth": [
+    {
+      "part_of_speech": "noun",
+      "definition": "A piece of fabric laid over a table to protect or decorate it. Usually written tablecloth.",
+      "examples": [
+        "We spread a clean table-cloth over the table."
+      ]
+    }
+  ],
+  "tracksuit": [
+    {
+      "part_of_speech": "noun",
+      "definition": "A matching sports jacket or top and trousers worn for exercise or relaxation.",
+      "examples": [
+        "She wore a tracksuit to training."
+      ]
+    }
+  ],
+  "windsurfing": [
+    {
+      "part_of_speech": "noun",
+      "definition": "A water sport in which you stand on a board and steer it with a sail.",
+      "examples": [
+        "We went windsurfing on the lake."
+      ]
+    }
+  ],
+  "decarbonisation": [
+    {
+      "part_of_speech": "noun",
+      "definition": "The process of reducing carbon dioxide emissions from an activity or economy.",
+      "examples": [
+        "Replacing coal with wind power can help with decarbonisation."
+      ]
+    }
+  ],
+  "greenwashing": [
+    {
+      "part_of_speech": "noun",
+      "definition": "Giving a misleading impression that a product or organisation is environmentally friendly.",
+      "examples": [
+        "The advert drew complaints about greenwashing."
+      ]
+    }
+  ],
+  "neurodiversity": [
+    {
+      "part_of_speech": "noun",
+      "definition": "The natural variety in how people think, learn and process information.",
+      "examples": [
+        "The course explores neurodiversity in the workplace."
+      ]
+    }
+  ],
+  "upskilling": [
+    {
+      "part_of_speech": "noun",
+      "definition": "Learning additional skills to improve how you do a job or prepare for a new role.",
+      "examples": [
+        "The company pays for staff upskilling."
+      ]
+    }
+  ],
+  "digital literacy": [
+    {
+      "part_of_speech": "noun",
+      "definition": "The ability to find, judge, create and share information using digital tools.",
+      "examples": [
+        "Checking whether a website is trustworthy is part of digital literacy."
+      ]
+    }
+  ],
+  "food insecurity": [
+    {
+      "part_of_speech": "noun",
+      "definition": "A lack of reliable access to enough nutritious food.",
+      "examples": [
+        "Families facing food insecurity may have to skip meals."
+      ]
+    }
+  ],
+  "circular economy": [
+    {
+      "part_of_speech": "noun",
+      "definition": "An economic system that reduces waste by keeping products and materials in use through repair, reuse and recycling.",
+      "examples": [
+        "Repair cafés help build a circular economy."
+      ]
+    }
+  ],
+  "carbon footprint": [
+    {
+      "part_of_speech": "noun",
+      "definition": "The total greenhouse gas emissions linked to a person, product or activity.",
+      "examples": [
+        "Taking the train reduced the carbon footprint of our journey."
+      ]
+    }
+  ]
+};
+ function supplement(letter,data){
+   for(const [word,senses] of Object.entries(learnerEntries)){
+     if(word[0]===letter && !Object.hasOwn(data,word))
+       data[word]={source:"Brainy Elephant",senses};
+   }
+   for(const [word,sense] of Object.entries(originals)){
+     if(word[0]===letter && !Object.hasOwn(data,word))
+       data[word]={source:"Brainy Elephant",senses:[sense]};
+   }
+   for(const [word,[base,kind]] of Object.entries(verbForms)){
+     if(word[0]!==letter || Object.hasOwn(data,word))continue;
+     const verbs=data[base]?.senses?.filter(s=>s.part_of_speech==="v");
+     if(!verbs?.length)continue;
+     data[word]={senses:[{part_of_speech:"Verb",definition:formLabels[kind]+" of "+base+".",base},
+       ...verbs.map(s=>({...s,part_of_speech:base+" (verb)"}))]};
+   }
+   for(const [suffix,words] of Object.entries(endings)){
+     for(const base of words.split(" ")){
+       if(base[0]!==letter)continue;
+       const word=(suffix==="ies"?base.slice(0,-1):base)+suffix;
+       if(Object.hasOwn(data,word))continue;
+       const nouns=data[base]?.senses?.filter(s=>s.part_of_speech==="n");
+       if(!nouns?.length)continue;
+       data[word]={senses:[{part_of_speech:"Plural noun",definition:"Plural of "+base+".",base},
+         ...nouns.map(s=>({...s,part_of_speech:base+" (noun)"}))]};
+     }
+   }
+ }
  const cache=new Map();
  async function load(letter){
    if(cache.has(letter))return cache.get(letter);
@@ -90,40 +2172,101 @@ footer{text-align:center;color:#536079;font-size:13px;padding:20px}
      if(!("DecompressionStream" in window))throw new Error("This browser needs an update to search the compressed dictionary.");
      const stream=response.body.pipeThrough(new DecompressionStream("gzip"));
      const json=await new Response(stream).text();
-     return JSON.parse(json);
+     const data=JSON.parse(json);
+     if(letter==="a" && !data.analytics){
+       data.analytics={source:"Brainy Elephant",senses:[
+         {part_of_speech:"noun",definition:"The study of data to find patterns and help people make decisions.",examples:["The team uses analytics to understand how people learn."]},
+         {part_of_speech:"noun",definition:"Figures or reports that show how something is used or how well it performs.",examples:["Our website analytics show which pages visitors read most often."]}
+       ]};
+     }
+     for(const [word,senses] of Object.entries(extra)){
+       if(word[0]===letter && !Object.hasOwn(data,word))data[word]={source:"Wiktionary",senses};
+     }
+     supplement(letter,data);
+     return data;
    })();
    cache.set(letter,promise);
    try{return await promise}catch(error){cache.delete(letter);throw error}
  }
- function normalise(word){return word.trim().normalize("NFC").toLocaleLowerCase("en-GB");}
+ function normalise(word){return word.trim().replace(/\s+/g," ").replace(/[‘’]/g,"'").normalize("NFC").toLocaleLowerCase("en-GB");}
  function add(tag,text,parent,cls){
    const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;parent.appendChild(el);return el;
  }
+ // Bounded edit distance, including adjacent swapped letters.
+ function closeMatch(a,b,limit){
+   if(Math.abs(a.length-b.length)>limit)return limit+1;
+   let prev=Array.from({length:b.length+1},(_,i)=>i),older;
+   for(let i=1;i<=a.length;i++){
+     const row=[i];
+     let best=i;
+     for(let j=1;j<=b.length;j++){
+       row[j]=Math.min(prev[j]+1,row[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+       if(i>1 && j>1 && a[i-1]===b[j-2] && a[i-2]===b[j-1])
+         row[j]=Math.min(row[j],older[j-2]+1);
+       best=Math.min(best,row[j]);
+     }
+     if(best>limit)return limit+1;
+     older=prev;prev=row;
+   }
+   return prev[b.length];
+ }
+ function suggest(data,q){
+   const limit=q.length<3?0:q.length<6?1:2;
+   const matches=[];
+   for(const word of Object.keys(data)){
+     if(word.startsWith(q))matches.push([word,0]);
+     else if(limit && q.length<=64){
+       const score=closeMatch(q,word,limit);
+       if(score<=limit)matches.push([word,score]);
+     }
+   }
+   if(q.length>=4 && q.length<=64){
+     for(const word of [...common,...Object.keys(extra),"analytics"]){
+       if(word[0]!==q[0] && closeMatch(q,word,1)===1)matches.push([word,1]);
+     }
+   }
+   return matches.sort(([a,x],[b,y])=>x-y||a.length-b.length||a.localeCompare(b,"en")).slice(0,15).map(([word])=>word);
+ }
+ let latest=0;
  async function lookup(raw){
-   const q=normalise(raw);if(!q)return;
+   const request=++latest;const q=normalise(raw);if(!q)return;
    input.value=raw.trim();title.textContent=q;status.textContent="Searching dictionary…";
    defs.replaceChildren();suggestions.replaceChildren();
    const letter=/^[a-z]/.test(q)?q[0]:"_";
    try{
      const data=await load(letter);
-     const entry=data[q];
+     if(request!==latest)return;
+     const entry=Object.prototype.hasOwnProperty.call(data,q)?data[q]:null;
      if(entry){
        const senses=Array.isArray(entry.senses)?entry.senses:[];
        status.textContent=senses.length+" meaning"+(senses.length===1?"":"s")+" found.";
+       if(entry.source==="Brainy Elephant")add("small","Source: Brainy Elephant",defs);
+       if(entry.source==="Wiktionary"){
+         const credit=add("small","Adapted from ",defs);
+         const origin=add("a","English Wiktionary contributors",credit);
+         origin.href="https://en.wiktionary.org/wiki/"+encodeURIComponent(q)+"#English";
+         origin.rel="noreferrer";
+         add("a"," · CC BY-SA 4.0",credit).href="https://creativecommons.org/licenses/by-sa/4.0/";
+       }
        for(const item of senses){
          const block=document.createElement("div");block.className="sense";
          add("b",item.part_of_speech||"Meaning",block);
          add("p",item.definition||"",block);
          for(const ex of (item.examples||[]).slice(0,2)){add("p",ex,block,"example");}
+         if(item.base){
+           const button=add("button","Look up "+item.base,block);
+           button.type="button";
+           button.addEventListener("click",()=>lookup(item.base));
+         }
          defs.appendChild(block);
        }
      } else {
-       status.textContent="No exact entry found. Try another spelling or a suggestion.";
-       const keys=Object.keys(data).filter(w=>w.startsWith(q)).slice(0,15);
-       if(keys.length){add("h3","Similar starting words",defs);
+       const keys=suggest(data,q);
+       status.textContent=keys.length?"No exact entry. Select a similar word below.":"We don’t have an entry for this yet. Try a shorter word or check the spelling.";
+       if(keys.length){add("h3","Did you mean?",defs);
          for(const word of keys){const b=add("button",word,suggestions);b.type="button";b.addEventListener("click",()=>lookup(word));}}
      }
-   }catch(err){status.textContent=err.message||"Unable to load the dictionary."; }
+   }catch(err){if(request!==latest)return;status.textContent=err.message||"Unable to load the dictionary."; }
  }
  form.addEventListener("submit",e=>{e.preventDefault();lookup(input.value);});
  const params=new URLSearchParams(location.search);
