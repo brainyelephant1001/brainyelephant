@@ -4,13 +4,13 @@
 textarea{min-width:0;flex:1;border-radius:10px;padding:12px;height:110px}#heard{overflow-wrap:anywhere;color:#bed2df}#results{line-height:1.7}h4,#summary{color:#ffba52}#summary{letter-spacing:0}#status{min-height:0;font-size:14px}button:disabled{opacity:.5}svg{max-height:210px}details{padding:10px 0}</style>
 <main><header>BRAINY ELEPHANT <button id=sound>Bell on</button></header>
 <section style="border:none;padding:0"><h1>BS <span>METER</span></h1><b>OVERLOADS <output id=count>0</output></b></section>
-<b style="color:#ffba52">WESTMINSTER EDITION · 0.2</b><article style="margin-top:12px" id=face><svg viewBox="0 0 420 220" aria-label="BS meter dial"><g id=scale></g><g id=arm><path d="M210 18L216 209H204Z" fill="#c62924" stroke="#681b17"/></g><circle cx="210" cy="194" r="15" fill="#172431"/><circle cx="210" cy="194" r="6" fill="#89949b"/></svg><strong id=score>0%</strong><div id=rating aria-live=polite>Order, order</div></article>
+<b style="color:#ffba52">WESTMINSTER EDITION · 0.3</b><article style="margin-top:12px" id=face><svg viewBox="0 0 420 220" aria-label="BS meter dial"><g id=scale></g><g id=arm><path d="M210 18L216 209H204Z" fill="#c62924" stroke="#681b17"/></g><circle cx="210" cy="194" r="15" fill="#172431"/><circle cx="210" cy="194" r="6" fill="#89949b"/></svg><strong id=score>0%</strong><div id=rating aria-live=polite>Order, order</div></article>
 <p id=message>Ready for questions</p>
 <nav><button id=demo>▶ Run demo</button><button id=mic>● Start mic</button></nav>
 <p id=status>Play a speech on another device</p><div id=heard></div><h3>Read between the lines</h3><b id=summary></b><div id=results></div>
 <details><summary>Test a YouTube transcript</summary><form><textarea id=phrase placeholder="Paste captions here. Starts a fresh report." required maxlength=100000></textarea><button>Analyse</button></form></details>
 <section><label><input type=checkbox id=buzz checked> Vibration</label><button id=reset>Reset session</button></section>
-<details><summary>Scoring &amp; phrase list</summary>Matches add 12–40 points. Repeats add up to 24 extra. Previous government plus £22bn black hole within three matches rings the bell. Counts continue during cooldown. No judgement about accuracy or intent.<p id=list></p></details>
+<details><summary>Scoring &amp; phrase list</summary>Matches add 4–40 points. Live counts include initial speech guesses even if Android later revises them. Repeats add up to 24 extra. Previous government plus £22bn black hole within three matches rings the bell. Counts continue during cooldown. No judgement about accuracy or intent.<p id=list></p></details>
 <footer>For laughs only. This counts phrases and cannot detect lies.</footer></main>
 <script>
 const $=id=>document.getElementById(id),words=['like','but','what','wat','literally','basically','obviously','honestly','trust me','believe me','to be fair','let me explain','i swear','at the end of the day'];
@@ -35,6 +35,7 @@ function draw(){
  $('count').textContent=n
 }
 const categories={
+'Everyday':['like','but','what','basically','literally','obviously','honestly','apparently','frankly','actually','absolutely','clearly','certainly','fundamentally','essentially','look','listen','of course','i think','i believe','you know','trust me','believe me','to be fair','to be honest','at the end of the day','let me explain','i swear','the point','very clear','the reality','the fact is','the truth','the question','our plan','our record','our priority','our country','the people','the government','this government','that government','the opposition','the prime minister','the chancellor','mr speaker','madam deputy speaker','my honourable friend','the honourable member','the right honourable','the right honourable gentleman','let us be clear','make no mistake','previous government','last government','black hole','the boats','our nhs','hardworking families','working hard','time and time again'],
 'Slogans':['stop the boats','smash the gangs','get brexit done','take back control','strong and stable','levelling up','fixing the foundations','long term economic plan','make work pay','change begins now','build back better','for the many not the few','a fresh start','tough on crime','country first party second','protect our borders','cut waiting lists','secure our borders','the will of the people','a brighter future','make britain great again'],
 'Inheritance':['22 billion black hole','the previous government','the last government','the previous administration','we inherited','the mess we inherited','the party opposite','fourteen years of','the last fourteen years','when they were in power','the outgoing government','left us with'],
 'Set phrases':['let me be absolutely clear','let me be clear','to be absolutely clear','what i would say is','what i will say is','the reality is','the truth is','the fact of the matter is','the point is','with all due respect','that is a very good question','thank you for that question','if i may','as i have said','as i said','i make no apology','let me finish','let me just say','i have always been clear','i have been very clear','i think it is important','i would remind','what matters is'],
@@ -46,10 +47,18 @@ const table=new Map(Object.entries(categories).flatMap(([cat,items])=>items.map(
 const phrases=[...table.keys()].sort((a,b)=>b.length-a.length);
 const totals=new Map(),groups=new Map();
 let tail='',hits=0,reps=0,live=false,inherit=0,hole=0;
-function clean(s){return s.toLowerCase().replace(/[’‘]/g,"'").replace(/we're/g,'we are').replace(/that's/g,'that is').replace(/i've/g,'i have').replace(/it's/g,'it is').replace(/can't/g,'cannot').replace(/[^a-z0-9]+/g,' ').replace(/\b14\b/g,'fourteen').replace(/\b(?:twenty two|22) *(?:billion|bn|b)\b(?: pounds?| pound)?/g,'22 billion').replace(/\bblackhole\b/g,'black hole').replace(/\s+/g,' ').trim()}
+function clean(s){return s.toLowerCase().replace(/[’‘]/g,"'").replace(/\bwat\b/g,'what').replace(/honorable/g,'honourable').replace(/we're/g,'we are').replace(/that's/g,'that is').replace(/i've/g,'i have').replace(/it's/g,'it is').replace(/can't/g,'cannot').replace(/[^a-z0-9]+/g,' ').replace(/\b14\b/g,'fourteen').replace(/\b(?:twenty two|22) *(?:billion|bn|b)\b(?: pounds?| pound)?/g,'22 billion').replace(/\bblackhole\b/g,'black hole').replace(/\s+/g,' ').trim()}
+// Android revises the same utterance many times. Keep one tally per phrase occurrence.
+let credited=new Map(),pending='';
+function finishChunk(){
+ if(pending)heard(pending,true);
+ credited.clear();pending='';
+}
 function heard(s,final){
  $('heard').textContent=s.slice(-220);
- if(!final)return;
+ if(!s.trim()){if(final)finishChunk();return}
+ pending=final?'':s;
+ const current=new Map();
  const text=clean(tail+' '+s);if(!text)return;
  let all=text.split(' '),pos=0,found=[];
  while(pos<all.length){
@@ -57,26 +66,32 @@ function heard(s,final){
   let key=phrases.find(p=>rest.startsWith(p+' '));
   if(!key){pos++;continue}
   found.push(key);pos+=key.split(' ').length;
+  const occurrence=(current.get(key)||0)+1;
+  current.set(key,occurrence);
+  if(occurrence<=(credited.get(key)||0))continue;
+  credited.set(key,occurrence);
   const cat=table.get(key),prev=totals.get(key)||0;
   totals.set(key,prev+1);groups.set(cat,(groups.get(cat)||0)+1);
   hits++;if(prev)reps++;
   if(!hot){
-   let points=key==='22 billion black hole'||key==='stop the boats'?40:cat==='Slogans'?30:cat==='Public appeals'?12:18;
+   let points=key==='22 billion black hole'||key==='stop the boats'?40:cat==='Everyday'?(key.includes(' ')?9:4):cat==='Slogans'?30:cat==='Public appeals'?12:18;
    if(key==='22 billion black hole')hole=hits;
-   if(['the previous government','the last government','the previous administration'].includes(key))inherit=hits;
+   if(['the previous government','the last government','the previous administration','previous government','last government'].includes(key))inherit=hits;
    value+=points+Math.min(prev*8,24);
    if(hole&&inherit&&Math.abs(hole-inherit)<=3)value=100;
-   if(value>=100){value=100;hot=true;n++;bell();timer=setTimeout(()=>{hot=false;value=0;hole=inherit=0;draw();$('message').textContent='The House will now come to order.'},3000)}
+   if(value>=100){value=100;hot=true;n++;try{bell()}catch(e){}timer=setTimeout(()=>{hot=false;value=0;hole=inherit=0;draw();$('message').textContent='The House will now come to order.'},3000)}
   }
  }
- tail='';
+ if(final){
+ credited.clear();tail='';
  if(live){
   for(let j=Math.max(0,all.length-8);j<all.length;j++){
    let part=all.slice(j).join(' ');
    if((['twenty','twenty two'].includes(part)||phrases.some(p=>p.startsWith(part+' ')))&&!found.some(p=>p.endsWith(part))){tail=part;break}
   }
  }
- $('message').textContent=hot?'Parliamentary levels exceeded!':found.length?'“'+found.at(-1)+'”':'No new catchphrases';
+ }
+ $('message').textContent=hot?'Parliamentary levels exceeded!':found.length?'“'+found[found.length-1]+'”':'Speech heard • no trigger matched';
  draw();report()
 }
 function report(){
@@ -89,8 +104,8 @@ function report(){
   }
  }
 }
-function state(on,msg){live=on;$('mic').textContent=on?'■ Stop':'● Start mic';$('mic').className=on?'on':'';$('status').textContent=msg;$('demo').disabled=on;if(!on)tail=''}
-function reset(){clearTimeout(timer);clearInterval(interval);totals.clear();groups.clear();hits=reps=n=value=hole=inherit=0;hot=false;tail='';$('heard').textContent='';$('message').textContent='Ready for questions';draw();report()}
+function state(on,msg){if(!on||msg==='Connecting…')finishChunk();live=on;$('mic').textContent=on?'■ Stop':'● Start mic';$('mic').className=on?'on':'';$('status').textContent=msg;$('demo').disabled=on;if(!on)tail=''}
+function reset(){pending='';credited.clear();clearTimeout(timer);clearInterval(interval);totals.clear();groups.clear();hits=reps=n=value=hole=inherit=0;hot=false;tail='';$('heard').textContent='';$('message').textContent='Ready for questions';draw();report()}
 $('mic').onclick=()=>{
  if(live){Phone.stop();return}
  if(!confirm('Listen while this app is open? Android may send speech to its recognition provider. Use public recordings or get permission. This app keeps no recordings.'))return;
