@@ -41,6 +41,8 @@ jobs:
         run: |
           AAB=solitaire-ci/app/build/outputs/bundle/release/app-release.aab
           test -s "$AAB"
+          test -s solitaire-ci/app/build/outputs/mapping/release/mapping.txt
+          unzip -Z1 "$AAB" | grep -Fx 'BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map'
           unzip -t "$AAB"
           unzip -Z1 "$AAB" | grep -Fx 'base/manifest/AndroidManifest.xml'
           unzip -p "$AAB" base/resources.pb > "$RUNNER_TEMP/ads-resources.pb"

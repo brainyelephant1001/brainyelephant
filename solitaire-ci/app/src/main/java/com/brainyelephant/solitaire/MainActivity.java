@@ -1,11 +1,11 @@
 package com.brainyelephant.solitaire;
 
 import android.app.Activity;
-import android.os.Build;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import android.os.Bundle;
 import android.graphics.Color;
-import android.graphics.Insets;
-import android.view.WindowInsets;
 import android.widget.LinearLayout;
 import android.widget.Button;
 import android.view.View;
@@ -46,8 +46,6 @@ public class MainActivity extends Activity {
     }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(Color.BLACK);
-        getWindow().setNavigationBarColor(Color.BLACK);
         getWindow().getDecorView().setBackgroundColor(Color.BLACK);
         root=new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -70,15 +68,16 @@ public class MainActivity extends Activity {
         root.addView(privacy, new LinearLayout.LayoutParams(-1,-2));
         consent=UserMessagingPlatform.getConsentInformation(this);
         privacy.setOnClickListener(v -> UserMessagingPlatform.showPrivacyOptionsForm(this, error -> refreshBanner()));
-        // Account for Android's system bars before laying out the fixed ad strip.
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R){
-            getWindow().setDecorFitsSystemWindows(false);
-            root.setOnApplyWindowInsetsListener((v,insets)->{
-                Insets safe=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());
-                v.setPadding(safe.left,safe.top,safe.right,safe.bottom);
-                return insets;
-            });
-        }
+        WindowCompat.enableEdgeToEdge(getWindow());
+        WindowCompat.getInsetsController(getWindow(), root).setAppearanceLightStatusBars(false);
+        WindowCompat.getInsetsController(getWindow(), root).setAppearanceLightNavigationBars(false);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
+            androidx.core.graphics.Insets safe = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
+                | WindowInsetsCompat.Type.ime());
+            view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+            return WindowInsetsCompat.CONSUMED;
+        });
         setContentView(root);
         webView.loadUrl("file:///android_asset/index.html");
         consent.requestConsentInfoUpdate(this, new ConsentRequestParameters.Builder().build(), () -> {
