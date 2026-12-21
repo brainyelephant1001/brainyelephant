@@ -10,6 +10,9 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.TimeZone;
 import android.app.Activity;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import android.content.pm.PackageManager;
 import android.graphics.*;
 import android.media.*;
@@ -44,7 +47,17 @@ public class MainActivity extends Activity {
   },error->{updatePrivacyButton();loadAdsIfAllowed();});
  }
  void construct(){
-  LinearLayout root=vertical();root.setBackgroundColor(BLACK);setContentView(root);
+  LinearLayout root=vertical();root.setBackgroundColor(BLACK);WindowCompat.enableEdgeToEdge(getWindow());
+        WindowCompat.getInsetsController(getWindow(), root).setAppearanceLightStatusBars(false);
+        WindowCompat.getInsetsController(getWindow(), root).setAppearanceLightNavigationBars(false);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
+            androidx.core.graphics.Insets safe = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
+                | WindowInsetsCompat.Type.ime());
+            view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+            return WindowInsetsCompat.CONSUMED;
+        });
+        setContentView(root);
   ScrollView sc=new ScrollView(this);sc.setFillViewport(true);root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));
   LinearLayout body=vertical();body.setPadding(dp(14),dp(10),dp(14),dp(10));sc.addView(body);
   LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);

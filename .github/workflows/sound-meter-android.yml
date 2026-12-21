@@ -40,7 +40,7 @@ jobs:
           APK=sound-meter-ci/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee /tmp/sound-meter-badging.txt
-          grep -F "package: name='com.brainyelephant.decibelmeter' versionCode='11' versionName='1.1'" /tmp/sound-meter-badging.txt
+          grep -F "package: name='com.brainyelephant.decibelmeter' versionCode='12' versionName='1.2'" /tmp/sound-meter-badging.txt
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
       - name: Build unsigned Play testing Android App Bundle
         working-directory: sound-meter-ci
@@ -49,6 +49,8 @@ jobs:
         run: |
           AAB=sound-meter-ci/app/build/outputs/bundle/release/app-release.aab
           test -s "$AAB"
+          test -s sound-meter-ci/app/build/outputs/mapping/release/mapping.txt
+          unzip -Z1 "$AAB" | grep -Fx 'BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map'
           unzip -t "$AAB"
           unzip -Z1 "$AAB" | grep -Fx 'base/manifest/AndroidManifest.xml'
           unzip -p "$AAB" base/resources.pb > "$RUNNER_TEMP/ads-resources.pb"
